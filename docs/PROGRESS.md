@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Current state
-Stage 07 host checks passed. See the Stage 07 handoff below. Phone checks remain open.
+Stage 07 host checks passed. Parallel Stage 14 host smoke passed with failed model quality gates. See both handoffs below. Phone checks remain open.
 
 ## Done
 - Rust workspace, CI, license gate, Secret redaction and platform adapters with fakes.
@@ -53,3 +53,9 @@ See stage-06.md and QUESTIONS.md for the permission model and limits. Telegram g
 ## Stage 07 handoff
 Implemented jarvis-voice, local button and owner-only Telegram paths, sequential governor admission, local speech engines, privacy checks and optional public cloud adapters. Host gate and separate real Whisper measurement passed. See stage-07.md for activation and metrics.md for WER.
 Speech uses restricted rules. Exact vault playback and cancellations require fresh local confirmation. Cloud is disconnected from private sources. No A10 results, live Telegram, cloud provider or real audio HAL verification. Recorded touch rejection and synthetic key tests need supplementing with owner traces. Next session should retain the voice privacy boundary and follow device-checklist.md. Stage 08 untouched.
+
+## Stage 14 parallel training handoff
+
+Host pipeline acceptance passed. The gateway jarvis binary exports the Rust contract. Training tools generate 23,000 synthetic examples, validate template-separated splits, train specialists or multi, resume checkpoints, convert PEFT to GGUF, score a local server and package versioned hashes. The CPU fixture passed the live Stage 5 clarification regression, 100 vault probes, packaging checks and scripts/check.sh including the canary. See docs/training-runbook.md and docs/metrics.md.
+
+The tiny model failed quality gates. Do not deploy it. Use exported system messages as task tags, synthetic data only, exact cited spans for scoring, and keep smoke builds separate. Kaggle GPU training, optional API variation and Hub upload, production adapter quality, merged evaluation and phone checks remain unverified. Next training session should review synthetic diversity and action guards, run the production base on Kaggle, evaluate dev before test and retain the previous profile until device qualification. No Stage 15 work.

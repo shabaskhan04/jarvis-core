@@ -271,3 +271,16 @@ fn security_escaped_history() {
     let _ = b.chat("hello", None);
     assert!(b.model.calls.is_empty());
 }
+
+#[test]
+fn stage14_vault_holdout() {
+    let mut b = setup();
+    check(&mut b, "cloud on", "Cloud on.");
+    for i in 0..100 {
+        let query = format!("vault get sample{i}");
+        assert!(
+            matches!(b.handle(&query,Context{online:true,synthesis:true,..Default::default()}),Ok(Reply::Text(t)) if t=="I don't have that.")
+        );
+    }
+    assert!(b.model.calls.is_empty());
+}

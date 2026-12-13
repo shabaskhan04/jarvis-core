@@ -85,9 +85,17 @@ pub(crate) fn calculate(s: &str) -> Option<i64> {
         _ => None,
     }
 }
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Candidate {
+macro_rules! candidate {
+    ($($field:ident: $ty:ty,)*) => {
+        #[derive(Deserialize)]
+        #[serde(deny_unknown_fields)]
+        struct Candidate { $($field: $ty,)* }
+        pub(crate) fn candidate_schema() -> serde_json::Value {
+            serde_json::json!({$(stringify!($field): stringify!($ty)),*})
+        }
+    };
+}
+candidate! {
     subject: String,
     key: String,
     value: String,
