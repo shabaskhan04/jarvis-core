@@ -9,3 +9,4 @@ jarvis-core={path="../jarvis-core"}
 rusqlite={version="0.37",features=["bundled","functions","limits"]}
 sha2="0.10"
 serde_json={version="1", features=["float_roundtrip"]}
+jiff={version="0.2",default-features=false,features=["std","tzdb-bundle-always"]}

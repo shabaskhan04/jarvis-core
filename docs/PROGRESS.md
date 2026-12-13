@@ -24,3 +24,8 @@ Next session should read docs/stage-01.md and docs/QUESTIONS.md. Classify sensit
 Host acceptance passed including scripts/check.sh, secret canary, needle, release scan, LoCoMo category floors and QEMU AArch64 parity. Implemented deterministic routing, channel-gated vault retrieval, filtered hybrid search, resumable embedding and F0.5 tuning in jarvis-storage with loopback transport in jarvis-core. No new dependencies or migration. See docs/stage-02.md, QUESTIONS.md and metrics.md for safe defaults and reproducible measurements.
 
 Only unique normalized vault names authorize a value after policy and integrity checks. Fuzzy and fragment results provide labels only. Next session must supply trusted per-request channel context, UTC time and tuned thresholds. Keep all query text private. Phone checks and live llama.cpp verification remain deferred. Reader accuracy and the owner's 200 hand-checked questions require readers and ingested data. Stage 03 has not started.
+
+## Stage 03
+Host acceptance complete. All four Stage 03 tests and scripts/check.sh passed including the canary. Added injected wall time and sleep, Android timezone lookup, English and numeric cron parsing, transactional ordered catch-up and independent channel retries. Existing Stage 01 schema suffices. See stage-03.md and QUESTIONS.md for DST and delivery choices.
+
+Next session should preserve the single dispatcher and stable per-occurrence keys. Acknowledgement loss requires durable sink deduplication. Live transports, Android notifications and real suspend/NTP behavior remain unverified or deferred to their assigned stages. Stage 04 has not started.

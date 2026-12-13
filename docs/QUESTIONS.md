@@ -15,3 +15,7 @@
 - Can a strong fuzzy score or fragment authorize disclosure? No. Only a unique normalized name can reveal. Rank label suggestions above a threshold and require exact selection. Telegram requires verified PIN and scheduled deletion within 60 seconds.
 - How to score LoCoMo? Use one dialogue turn per chunk, macro mean fraction of annotated evidence IDs retrieved at six before abstention, excluding empty evidence and adversarial questions. Use the deterministic fake for reproducible CI. Reader accuracy remains separate.
 - Which time and entropy conventions? UTC ISO dates, inclusive ranges and UTC relative days. Use Shannon entropy ≥3.5 bits per character. Disable query embedding for code-bearing input.
+
+## Stage 03
+- Which local time and cron conventions apply? Use 09:00 for dates without times, strictly upcoming weekdays for “next”, five numeric fields with Sunday 0/7 and traditional day OR. Skip nonexistent cron minutes, reject nonexistent explicit dates and use only the earlier repeated minute.
+- What survives a delivery crash? Commit occurrence and channel keys together. Retry with the same key until acknowledged. External exactly-once effects require sink deduplication. Select Telegram only when online at firing, keep retries durable. Replay overdue occurrences in order.

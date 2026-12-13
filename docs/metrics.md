@@ -26,3 +26,6 @@ Public LoCoMo10 fake embedding baseline and CI floors (one percentage point lowe
 | Open-domain | 92 | 13.957510% | 12.957510% |
 
 Local reader accuracy and cloud reader accuracy are both unmeasured. No owner dataset was supplied.
+
+## Stage 03
+Host tests cover 384 date/time combinations plus named phrases, invalid input, DST, restarts and clock jumps. The flaky sink recorded 10 distinct deliveries from 12 calls with two lost acknowledgements. The bundled jiff-tzdb 0.1.10 concatenated data file measures 207,040 bytes (wc -c). Device memory, linked binary impact and wake latency remain unmeasured.
