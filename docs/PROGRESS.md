@@ -43,3 +43,9 @@ Next session should preserve trusted session boundaries and the separate vault r
 ## 2026-12-14 · Security audit through Stage 05
 
 See [security-audit.md](security-audit.md) for evidence and residual risks. Fixed public storage and export leaks, stale delivery, unauthorized fragment search, embedding and escaped prompt leaks, installer temporary files and the bundled SQLite memory advisory. Host scripts/check.sh and cargo deny check advisories passed. One release benchmark remains ignored. No new stage or transport implemented. Preserve the caller trust boundary until real authentication and transport checks exist. Private backups, existing copies and OS dump handling remain operational concerns.
+
+## Stage 06 · 2026-12-14
+
+Implemented jarvis-gateway, generated OpenAPI, scoped loopback and optional private-interface HTTP, Unix-socket CLI, persistent Telegram pairing, polling, update claims, outbox, Argon2id lockout, alerts and deletion. Extended storage for alias-preserving vault updates and queued question listings. Host scripts/check.sh passed with loopback access, including the canary, fake Bot API and real CLI socket round trip.
+
+See stage-06.md and QUESTIONS.md for the permission model and limits. Telegram grants a one-time local reveal after PIN verification. Its temporary message contains only a notice. HTTP reveal stays denied. Keep the gateway database private and separate from portable recovery. The current brain adapter has no live model. Search falls back to lexical retrieval. SSE emits a completed reply. Voice, sync and MCP are authenticated unavailable routes. Device and live network validation are pending in device-checklist.md. Stage 07 has not started.

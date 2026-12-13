@@ -29,3 +29,7 @@
 - What authorizes router writes or voice actions? Only direct trusted commands authorize changes. Routed writes must match explicit alternate forms verbatim. Vault and policy commands stay deterministic and local. Reject untrusted transcripts.
 - No cloud redaction policy, confidence calibration or live adapters yet. Default cloud off per session, require online and synthesis flags, redact identifiers conservatively, use scripted transport only. Start at mean log probability -1 pending tuning. Queue ordinary offline questions locally. Log metadata with both bodies redacted.
 - Which grammar and locale? English commands, ISO birthdays, caller-supplied IANA zone, explicit separators. Reserve later-stage controls with an unavailable response.
+
+## Stage 06
+- Telegram reveal conflicts with the absolute ban on sending vault bytes to cloud APIs or messages. Use a temporary notice after Argon2id verification, with a short-lived exact-label grant redeemable only on the private Unix socket. Set PIN locally during pairing. Require explicit confirmation for every reveal, including phrases. No remote value transport.
+- Section 13 leaves DTOs, limits, CLI syntax and stage dependencies open. See stage-06.md. Prefer owner-only operations, explicit unavailability for absent backends and conservative chat permissions. No automatic LAN exposure. Treat the Stage 06 brief as the implementation boundary for later CLI and MCP features.

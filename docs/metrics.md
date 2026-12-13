@@ -35,3 +35,6 @@ Release Linux host, empty service table, ci/governor.sh. Over 12.002 s wall time
 
 ## Stage 05
 Host debug run of cargo test --offline -p jarvis-brain passed 10 unit tests in 1.66 s including 150 scripted dialogues (six families × 25 inputs), plus one compile-fail doctest in 0.04 s. These are test suite durations with fakes. No adapter accuracy or phone latency measured.
+
+## Stage 06 host checks · 2026-12-14
+Initial focused debug run on the development host took 2.50 s for five gateway unit tests including the loopback Bot API. The separate CLI process and Unix socket test took 0.92 s including two Argon2id operations. Cargo-reported test times exclude compilation. Fake clock deadlines are test inputs. No phone timing, RAM, battery or live Telegram measurements.
