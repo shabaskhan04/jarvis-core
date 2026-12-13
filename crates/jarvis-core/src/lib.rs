@@ -45,6 +45,9 @@ pub trait Proc {
     fn pid(&self) -> u32;
 }
 pub trait Net {
+    fn embeddings(&self, _port: u16, _body: &[u8]) -> Result<Vec<u8>, Error> {
+        Err(Error::Unavailable)
+    }
     fn reachable(&self, addr: SocketAddr) -> bool;
 }
 pub trait Fs {
@@ -78,6 +81,38 @@ impl Proc for System {
     }
 }
 impl Net for System {
+    fn embeddings(&self, port: u16, body: &[u8]) -> Result<Vec<u8>, Error> {
+        use std::io::Write;
+        let deadline = Instant::now() + Duration::from_secs(5);
+        let request = || -> std::io::Result<Vec<u8>> {
+            let mut s =
+                TcpStream::connect_timeout(&([127, 0, 0, 1], port).into(), Duration::from_secs(1))?;
+            s.set_write_timeout(Some(Duration::from_secs(1)))?;
+            write!(s,"POST /v1/embeddings HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",body.len())?;
+            s.write_all(body)?;
+            let mut response = Vec::new();
+            let mut buf = [0; 4096];
+            while response.len() <= 256 * 1024 {
+                s.set_read_timeout(Some(deadline.saturating_duration_since(Instant::now())))?;
+                let n = s.read(&mut buf)?;
+                if n == 0 {
+                    break;
+                }
+                response.extend_from_slice(&buf[..n]);
+            }
+            Ok(response)
+        };
+        let bytes = request().map_err(|_| Error::Unavailable)?;
+        if bytes.len() > 256 * 1024 || !bytes.starts_with(b"HTTP/1.1 200 ") {
+            return Err(Error::Unavailable);
+        }
+        let start = bytes
+            .windows(4)
+            .position(|b| b == b"\r\n\r\n")
+            .ok_or(Error::Unavailable)?
+            + 4;
+        Ok(bytes[start..].to_vec())
+    }
     fn reachable(&self, addr: SocketAddr) -> bool {
         TcpStream::connect_timeout(&addr, Duration::from_secs(2)).is_ok()
     }

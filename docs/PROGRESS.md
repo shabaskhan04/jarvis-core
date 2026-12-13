@@ -19,3 +19,8 @@ Read the assigned stage brief first after AGENTS.md and this file. Use the platf
 Laptop acceptance passed on stage-01. Added jarvis-storage, numbered migration, FTS and oplog triggers, repositories, fact history, exact vault lookup with hash checks, forget, snapshot and portable archive CLI. Seven storage tests cover 500 seeded operations, canary isolation, migration/reopen, SIGKILL inside supersession, snapshot recovery, malformed import rollback and byte-identical portable round trips. scripts/check.sh passed.
 
 Next session should read docs/stage-01.md and docs/QUESTIONS.md. Classify sensitive commands before logging or storage. JSON deliberately excludes vault data. Purge clears it. Full private snapshots preserve it. Oplog records IDs and operations without payloads. Real A10 validation remains in docs/device-checklist.md. Stage 02 has not started.
+
+## Stage 02
+Host acceptance passed including scripts/check.sh, secret canary, needle, release scan, LoCoMo category floors and QEMU AArch64 parity. Implemented deterministic routing, channel-gated vault retrieval, filtered hybrid search, resumable embedding and F0.5 tuning in jarvis-storage with loopback transport in jarvis-core. No new dependencies or migration. See docs/stage-02.md, QUESTIONS.md and metrics.md for safe defaults and reproducible measurements.
+
+Only unique normalized vault names authorize a value after policy and integrity checks. Fuzzy and fragment results provide labels only. Next session must supply trusted per-request channel context, UTC time and tuned thresholds. Keep all query text private. Phone checks and live llama.cpp verification remain deferred. Reader accuracy and the owner's 200 hand-checked questions require readers and ingested data. Stage 03 has not started.

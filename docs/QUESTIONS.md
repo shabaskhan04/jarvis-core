@@ -10,3 +10,8 @@
 - Does portable JSON include secrets? Exclude vault and derived indexes, audit and sync state. Use a private SQLite snapshot for full recovery. Purge explicitly clears vault too.
 - What goes into oplog before encrypted sync exists? Record only operation, time, table and ID. Retain audit across purge.
 - How should ambiguous aliases and forget work? Reject collisions, use exact normalised names, delete whole fact chains and scrub matching messages. Never search messages by secret bytes.
+
+## Stage 02
+- Can a strong fuzzy score or fragment authorize disclosure? No. Only a unique normalized name can reveal. Rank label suggestions above a threshold and require exact selection. Telegram requires verified PIN and scheduled deletion within 60 seconds.
+- How to score LoCoMo? Use one dialogue turn per chunk, macro mean fraction of annotated evidence IDs retrieved at six before abstention, excluding empty evidence and adversarial questions. Use the deterministic fake for reproducible CI. Reader accuracy remains separate.
+- Which time and entropy conventions? UTC ISO dates, inclusive ranges and UTC relative days. Use Shannon entropy ≥3.5 bits per character. Disable query embedding for code-bearing input.

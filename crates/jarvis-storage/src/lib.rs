@@ -38,6 +38,7 @@ mod tests;
 
 #[derive(Debug)]
 pub enum Error {
+    Unavailable,
     Database,
     Invalid,
     Corrupt,
@@ -362,3 +363,4 @@ impl Store {
         Ok(())
     }
 }
+pub mod retrieval;

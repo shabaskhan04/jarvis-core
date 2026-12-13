@@ -11,3 +11,8 @@
 - [ ] Verify bundled SQLite on the selected A10 ABI in a private directory. Check WAL, permissions, FTS5/trigram, backup space and snapshot recovery on eMMC.
 - [ ] Measure transaction latency, checkpoint stalls, actual cache use and peak RSS during writes and archive restore.
 - [ ] With owner approval and disposable test data, power down mid-write using the stage brief procedure. Reopen and check SQLite integrity, foreign keys, FTS consistency and committed history. Record any recent transaction loss under synchronous=NORMAL.
+
+## Stage 02
+- [ ] Measure filtered and full dense scan and BM25 latency at 20k and 100k chunks on the A10. Record ABI, SIMD availability, model, cache state and memory.
+- [ ] Repeat with the LLM resident. Record SQLite page-cache pressure, RSS and memory kills.
+- [ ] Verify loopback llama.cpp embedding format, model identity, dimensions, timeout and offline fallback. Check interrupted batch resume and SIMD parity on the selected ABI.

@@ -19,6 +19,8 @@ jobs:
           sdkmanager "ndk;26.3.11579264"
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/26.3.11579264" >> "$GITHUB_ENV"
       - run: scripts/check.sh
+      - run: sh ci/retrieval-neon.sh
+      - run: sh ci/locomo.sh
       - run: ci/android.sh
       - run: ci/emulate.sh
       - run: |
