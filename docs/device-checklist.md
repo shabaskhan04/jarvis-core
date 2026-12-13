@@ -22,3 +22,9 @@
 - [ ] With the Android sink installed, observe a real notification once and verify ordered missed notifications after reboot.
 - [ ] Schedule a reminder and check firing with the screen off for eight hours. Measure suspend-related delay.
 - [ ] Check forward and backward NTP corrections, including initial network time acquisition. Verify no repeats or skipped due items.
+
+## Stage 04
+- [ ] Run A2 on the owner's kernel. Identify LMK/simple-LMK, verify vmstat, swap and MemAvailable signals and pressure eviction while preserving reserve. Measure each model's peak RSS and adjust estimates.
+- [ ] Read back daemon and child oom_score_adj and affinity under Magisk and SELinux. Exercise watchdog respawn after kill and hang, child cleanup, and denied privilege fallbacks.
+- [ ] Measure cold and warm start latency for chat, embeddings, STT and TTS. Validate mmap without mlock, private endpoints, health checks, streaming, speech PCM and preload timing against actual builds.
+- [ ] Measure maximum sustained tokens/s before thermal throttling. Verify CPU capacities, battery and temperature paths and units, charging behavior, background deferral, polling CPU and daemon RSS on the A10.

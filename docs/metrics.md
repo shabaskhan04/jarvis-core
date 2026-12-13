@@ -29,3 +29,6 @@ Local reader accuracy and cloud reader accuracy are both unmeasured. No owner da
 
 ## Stage 03
 Host tests cover 384 date/time combinations plus named phrases, invalid input, DST, restarts and clock jumps. The flaky sink recorded 10 distinct deliveries from 12 calls with two lost acknowledgements. The bundled jiff-tzdb 0.1.10 concatenated data file measures 207,040 bytes (wc -c). Device memory, linked binary impact and wake latency remain unmeasured.
+
+## Stage 04 host
+Release Linux host, empty service table, ci/governor.sh. Over 12.002 s wall time the timed harness including timeout and jarvisd used 0.000 s user and 0.003 s system CPU (about 0.025% of one core). Peak RSS 2,796 KiB including launcher overhead, below the 25 MB supervisor budget. Release jarvisd file 1,143,352 bytes. Heartbeat advanced after the 10 s idle poll. No inference, Android or loaded-service performance inferred.

@@ -1,4 +1,4 @@
 [licenses]
 allow = ["MIT", "Apache-2.0"]
 private = { ignore = true }
-exceptions = [{ name = "foldhash", allow = ["Zlib"] }]
+exceptions = [{ name = "foldhash", allow = ["Zlib"] }, { name = "unicode-ident", allow = ["Unicode-3.0"] }]

@@ -19,3 +19,8 @@
 ## Stage 03
 - Which local time and cron conventions apply? Use 09:00 for dates without times, strictly upcoming weekdays for “next”, five numeric fields with Sunday 0/7 and traditional day OR. Skip nonexistent cron minutes, reject nonexistent explicit dates and use only the earlier repeated minute.
 - What survives a delivery crash? Commit occurrence and channel keys together. Retry with the same key until acknowledged. External exactly-once effects require sink deduplication. Select Telegram only when online at firing, keep retries durable. Replay overdue occurrences in order.
+
+## Stage 04
+- How long should hints and retries last? Use 5 s unused, 10 s readiness, exponential 1–32 s restart delays and one replay for idempotent requests before any output.
+- Which pressure and thermal thresholds? Treat new allocation stalls or scanning with exhausted swap as pressure. Defer background work on unknown battery/temperature or above 40 C battery temperature. Treat every model as heavy and serialize requests.
+- Which engine APIs? Use private loopback HTTP or Unix HTTP, GET readiness, llama.cpp JSON and SSE, and local speech wrappers with raw PCM. No offload or automatic cloud fallback. Reject on missing memory data.
