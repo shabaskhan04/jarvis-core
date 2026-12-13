@@ -96,6 +96,9 @@ impl Store {
         q: &str,
         subset: Option<&List>,
     ) -> Result<List> {
+        if self.contains_secret(q)? {
+            return Ok(Vec::new());
+        }
         let vector = e.embed(q)?;
         let (mut filter, mut args) = p.filters();
         args.push(e.model().to_owned().into());

@@ -17,6 +17,9 @@ impl Store {
         c: &Config,
         e: &dyn Embedder,
     ) -> Result<Answer> {
+        if !c.reveal() {
+            return Ok(Answer::Denied);
+        }
         if !p.exact_names.is_empty() {
             let mut labels = BTreeMap::new();
             for n in &p.exact_names {
@@ -26,9 +29,6 @@ impl Store {
                 return Ok(Answer::Labels(labels.into_keys().take(3).collect()));
             }
             if let Some(n) = labels.values().next() {
-                if !c.reveal() {
-                    return Ok(Answer::Denied);
-                }
                 return Ok(self.lookup(n)?.map_or(Answer::Missing, Answer::Value));
             }
         }
@@ -88,6 +88,9 @@ impl Store {
             && p.quoted.is_empty()
             && current_labels(self, e.model())?
         {
+            if self.contains_secret(&q)? {
+                return Ok(Answer::Missing);
+            }
             if let Ok(v) = e.embed(&q) {
                 let mut stmt = self.0.prepare(
                     "select id,label_emb from vault where deleted=0 and label_emb is not null",

@@ -315,6 +315,18 @@ impl<M: Model, C: Clock, E: Embedder> Brain<M, C, E> {
         }
     }
     fn generate(&mut self, task: Task, data: serde_json::Value) -> Option<Completion> {
+        // Escaping quotes or backslashes can hide a match in serialized JSON.
+        fn private(db: &Store, value: &serde_json::Value) -> bool {
+            match value {
+                serde_json::Value::String(s) => db.contains_secret(s).unwrap_or(true),
+                serde_json::Value::Array(items) => items.iter().any(|v| private(db, v)),
+                serde_json::Value::Object(fields) => fields.values().any(|v| private(db, v)),
+                _ => false,
+            }
+        }
+        if private(&self.db, &data) {
+            return None;
+        }
         let prompt = Prompt {
             task,
             data: data.to_string(),

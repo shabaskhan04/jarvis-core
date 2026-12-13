@@ -171,3 +171,23 @@ fn scheduler_rechecks_wall_after_monotonic_wait() -> Result<()> {
     assert_eq!(sink.events, ["notification wake"]);
     Ok(())
 }
+
+#[test]
+fn security_pending_delivery() -> Result<()> {
+    let mut db = Store::open(":memory:")?;
+    db.enqueue("old", "notification", "privateneedle")?;
+    db.reminder("privateneedle", 1)?;
+    db.vault("locker", &[], &Secret::new(b"privateneedle".to_vec()), 0)?;
+    let mut sink = Sink::default();
+    db.tick(
+        &Fake {
+            wall: 2,
+            ..Default::default()
+        },
+        &mut sink,
+        false,
+        true,
+    )?;
+    assert_eq!(sink.calls, 0);
+    Ok(())
+}

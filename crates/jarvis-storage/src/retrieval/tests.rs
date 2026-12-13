@@ -187,3 +187,41 @@ fn http_and_vault_boundary() -> Result<()> {
     ));
     Ok(())
 }
+
+#[test]
+fn security_fragment_authorization() -> Result<()> {
+    let db = Store::open(":memory:")?;
+    db.vault("locker", &[], &needle_value(1), 0)?;
+    let value = needle_value(1);
+    let frag = std::str::from_utf8(&value.expose()[..10]).unwrap();
+    let c = Config {
+        channel: Channel::Api,
+        ..Default::default()
+    };
+    assert!(matches!(
+        db.retrieve(&format!("code starting {frag}"), &c, &FakeEmbedder)?,
+        Answer::Denied
+    ));
+    Ok(())
+}
+
+#[test]
+fn security_embedding() -> Result<()> {
+    struct Guard;
+    impl Embedder for Guard {
+        fn model(&self) -> &str {
+            "guard"
+        }
+        fn embed(&self, s: &str) -> Result<Vec<u8>> {
+            assert!(!s.contains("privateneedle"));
+            Ok(vec![1])
+        }
+    }
+    let db = Store::open(":memory:")?;
+    db.chunk("old privateneedle", 0)?;
+    db.vault("locker", &[], &Secret::new(b"privateneedle".to_vec()), 0)?;
+    BatchEmbedder(&Guard).step(&db)?;
+    db.retrieve("privateneedle", &Config::default(), &Guard)?;
+    db.retrieve("PRIVATENEEDLE", &Config::default(), &Guard)?;
+    Ok(())
+}

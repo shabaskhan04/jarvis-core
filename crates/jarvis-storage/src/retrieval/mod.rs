@@ -262,6 +262,9 @@ impl Store {
     }
     pub fn retrieve(&self, input: &str, c: &Config, e: &dyn Embedder) -> Result<Answer> {
         let p = self.analyze(input, c)?;
+        if self.contains_secret(input)? {
+            return Ok(Answer::Denied);
+        }
         if p.wants_secret {
             return self.vault_answer(&p, c, e);
         }

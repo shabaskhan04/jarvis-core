@@ -156,6 +156,7 @@ impl Store {
             |ctx| Ok(norm(&ctx.get::<String>(0)?)),
         )?;
         migrate(&mut c)?;
+        archive::guard_public_tables(&c)?;
         Ok(Self(c))
     }
     fn canonical(&self, domain: &str, input: &str) -> Result<String> {
@@ -277,6 +278,14 @@ impl Store {
     }
 }
 
+fn contains_secret(c: &Connection, bytes: &[u8]) -> Result<bool> {
+    Ok(c.query_row(
+        "select exists(select 1 from vault where instr(?,value)>0)",
+        [bytes],
+        |r| r.get(0),
+    )?)
+}
+
 fn checked(bytes: Vec<u8>, digest: String) -> Result<Secret<Vec<u8>>> {
     let value = Secret::new(bytes);
     if hash(value.expose()) != digest {
@@ -313,6 +322,17 @@ impl Store {
         let tx = self.0.unchecked_transaction()?;
         tx.execute("insert into vault(label,aliases,value,value_sha256,created_at,updated_at) values(?,?,?,?,?5,?5)",params![label,aliases.join("\n"),secret.expose(),hash(secret.expose()),ts])?;
         let id = tx.last_insert_rowid();
+        if contains_secret(&tx, format!("{} {} ", label, aliases.join("\n")).as_bytes())? {
+            return Err(Error::Invalid);
+        }
+        tx.execute(
+            "update messages set text='[redacted]',redacted=1,
+             channel=case when instr(cast(channel as blob),?1)>0 then '[redacted]' else channel end,
+             role=case when instr(cast(role as blob),?1)>0 then '[redacted]' else role end
+             where instr(cast(text as blob),?1)>0 or instr(cast(channel as blob),?1)>0
+                or instr(cast(role as blob),?1)>0",
+            [secret.expose()],
+        )?;
         for n in std::iter::once(label).chain(aliases) {
             tx.execute(
                 "insert into vault_names(name,owner) values(?,?)",

@@ -227,3 +227,33 @@ fn migration_and_private_snapshot() -> Result<()> {
     fs::remove_dir_all(dir).unwrap();
     Ok(())
 }
+
+#[test]
+fn security_public_writes_and_restore() -> Result<()> {
+    let source = Store::open(":memory:")?;
+    let value = "private-needle";
+    source.message(0, value, value, Message::Plain(value))?;
+    source.chunk(value, 0)?;
+    let archive = source.export()?;
+    let mut db = Store::open(":memory:")?;
+    let secret = Secret::new(value.as_bytes().to_vec());
+    db.vault("locker", &[], &secret, 0)?;
+    assert!(db
+        .message(0, "local", "user", Message::Plain(value))
+        .is_err());
+    assert!(db.reminder(value, 1).is_err());
+    assert!(db.job("id", "cloud_qa", value, 0).is_err());
+    assert!(db.chunk(value, 0).is_err());
+    assert!(db.import(&archive).is_err());
+    assert!(db.vault("other", &[value], &secret, 0).is_err());
+    source.vault("locker", &[], &secret, 0)?;
+    assert!(count(&source, "select count(*) from messages where redacted=1") == 1);
+    assert!(source.export().is_err());
+    Ok(())
+}
+
+#[test]
+fn security_sqlite_wal_memory_disclosure() {
+    // RUSTSEC-2026-0459 affects SQLite versions before 3.54.0.
+    assert!(rusqlite::version_number() >= 3_054_000);
+}

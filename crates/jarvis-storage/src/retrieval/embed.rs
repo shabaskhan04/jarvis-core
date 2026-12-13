@@ -86,7 +86,7 @@ impl BatchEmbedder<'_> {
         tx.commit()?;
         let mut count = 0;
         let queries = [
-            ("select id,text from chunks where deleted=0 and (emb_model is not ?1 or emb is null) limit 32",
+            ("select id,text from chunks where deleted=0 and not exists(select 1 from vault v where instr(cast(chunks.text as blob),v.value)>0) and (emb_model is not ?1 or emb is null) limit 32",
              "update chunks set emb=?1,emb_dim=length(?1),emb_scale=1,emb_model=?2 where id=?3 and text=?4"),
             ("select id,label||' '||coalesce(aliases,'')||' '||coalesce(description,'') from vault
               where deleted=0 and label_emb is null and ?1=(select v from meta where k='label_model') limit 32",
@@ -102,6 +102,9 @@ impl BatchEmbedder<'_> {
                 })?
                 .collect::<rusqlite::Result<Vec<_>>>()?;
             for (id, text) in rows {
+                if db.contains_secret(&text)? {
+                    continue;
+                }
                 let vector = self.0.embed(&text)?;
                 if vector.is_empty() || vector.len() > 4096 {
                     return Err(Error::Invalid);

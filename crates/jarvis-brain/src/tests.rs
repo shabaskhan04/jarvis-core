@@ -108,9 +108,9 @@ fn invalid_never_acts() {
 fn boundaries() {
     let mut b = setup();
     check(&mut b, "cloud on", "Cloud on.");
+    b.db.chunk("orchard synthetic-private", 1).unwrap();
     check(&mut b, "vault put garage = synthetic-private", "Saved.");
     check(&mut b, "remember synthetic-private", "I don't have that.");
-    b.db.chunk("orchard synthetic-private", 1).unwrap();
     let mut ctx = Context {
         online: true,
         synthesis: true,
@@ -258,4 +258,16 @@ fn malformed_routes_cannot_enqueue_or_write() {
     }
     check(&mut b, "jobs", "I don't have that.");
     check(&mut b, "search orchard", "I don't have that.");
+}
+
+#[test]
+fn security_escaped_history() {
+    let mut b = setup();
+    let value = r#"private"needle"#;
+    b.history.push_back((value.into(), "old".into()));
+    // Another writer can register a secret without clearing this session.
+    b.db.vault("locker", &[], &Secret::new(value.as_bytes().to_vec()), 0)
+        .unwrap();
+    let _ = b.chat("hello", None);
+    assert!(b.model.calls.is_empty());
 }

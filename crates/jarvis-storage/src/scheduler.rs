@@ -66,6 +66,10 @@ impl Store {
         if due < boot {
             body.insert_str(0, "[missed] ")
         }
+        if super::contains_secret(&tx, body.as_bytes())? {
+            tx.commit()?;
+            return Ok(true);
+        }
         for (channel, enabled) in [("notification", true), ("telegram", online), ("tts", tts)] {
             if enabled {
                 let kind = if recurring { "schedule" } else { "reminder" };
@@ -119,6 +123,14 @@ impl Store {
             let Some((id, key, channel, body, attempts)) = pending else {
                 break;
             };
+            if self.contains_secret(&body)?
+                || self.contains_secret(&key)?
+                || self.contains_secret(&channel)?
+            {
+                self.0
+                    .execute("update outbox set state='blocked' where id=?", [id])?;
+                continue;
+            }
             let sent = (channel != "telegram" || online) && sink.send(&key, &channel, &body);
             let delay = (5i64 << attempts.clamp(0, 10)).min(3600);
             self.0.execute(

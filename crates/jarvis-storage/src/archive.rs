@@ -50,6 +50,33 @@ fn decode(v: &Json) -> Result<Value> {
         _ => return Err(Error::Invalid),
     })
 }
+// Connection-local guards also cover bulk imports and scheduler writes.
+// Table names are fixed. Quote schema identifiers before composing SQL.
+pub(super) fn guard_public_tables(db: &Connection) -> Result<()> {
+    for table in TABLES {
+        let mut stmt = db.prepare("select name from pragma_table_info(?) where type='TEXT'")?;
+        let fields = stmt
+            .query_map([table], |r| r.get::<_, String>(0))?
+            .collect::<rusqlite::Result<Vec<_>>>()?;
+        let condition = fields
+            .iter()
+            .map(|f| {
+                format!(
+                    r#"instr(cast(new."{}" as blob),v.value)>0"#,
+                    f.replace('"', "\"\"")
+                )
+            })
+            .collect::<Vec<_>>()
+            .join(" or ");
+        db.execute_batch(&format!(
+            "create temp trigger protect_{table} before insert on main.{table}
+            when exists(select 1 from vault v where {condition})
+            begin select raise(abort,'private data'); end;"
+        ))?;
+    }
+    Ok(())
+}
+
 impl Store {
     pub fn snapshot(&mut self, path: &str) -> Result<()> {
         if path.is_empty() || path == ":memory:" {
@@ -92,8 +119,13 @@ impl Store {
                     if i > 0 {
                         out.push(b',')
                     }
-                    serde_json::to_writer(&mut out, &encode(row.get_ref(i)?)?)
-                        .map_err(|_| Error::Invalid)?;
+                    let field = row.get_ref(i)?;
+                    if let ValueRef::Text(bytes) = field {
+                        if contains_secret(&tx, bytes)? {
+                            return Err(Error::Invalid);
+                        }
+                    }
+                    serde_json::to_writer(&mut out, &encode(field)?).map_err(|_| Error::Invalid)?;
                     if out.len() > MAX_ARCHIVE - 1024 {
                         return Err(Error::TooLarge);
                     }

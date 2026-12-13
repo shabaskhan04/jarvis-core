@@ -10,11 +10,7 @@ pub enum Listing {
 impl Store {
     /// Keep the comparison inside SQLite. Never materialize vault bytes in prompt code.
     pub fn contains_secret(&self, text: &str) -> Result<bool> {
-        Ok(self.0.query_row(
-            "select exists(select 1 from vault where instr(cast(? as blob),value)>0)",
-            [text],
-            |r| r.get(0),
-        )?)
+        super::contains_secret(&self.0, text.as_bytes())
     }
     pub fn listing(&self, kind: Listing) -> Result<Vec<String>> {
         let query=match kind{
