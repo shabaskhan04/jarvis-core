@@ -311,6 +311,19 @@ impl Store {
         secret: &Secret<Vec<u8>>,
         ts: i64,
     ) -> Result<()> {
+        self.write_item(label, aliases, secret, ts, false)
+    }
+    pub fn put_item(&self, label: &str, secret: &Secret<Vec<u8>>, ts: i64) -> Result<()> {
+        self.write_item(label, &[], secret, ts, true)
+    }
+    fn write_item(
+        &self,
+        label: &str,
+        aliases: &[&str],
+        secret: &Secret<Vec<u8>>,
+        ts: i64,
+        replace: bool,
+    ) -> Result<()> {
         if aliases.len() > 64 || secret.expose().is_empty() || secret.expose().len() > 65536 {
             return Err(Error::Invalid);
         }
@@ -320,10 +333,32 @@ impl Store {
             .map(|a| name(a))
             .collect::<Result<Vec<_>>>()?;
         let tx = self.0.unchecked_transaction()?;
-        tx.execute("insert into vault(label,aliases,value,value_sha256,created_at,updated_at) values(?,?,?,?,?5,?5)",params![label,aliases.join("\n"),secret.expose(),hash(secret.expose()),ts])?;
-        let id = tx.last_insert_rowid();
-        if contains_secret(&tx, format!("{} {} ", label, aliases.join("\n")).as_bytes())? {
-            return Err(Error::Invalid);
+        if replace
+            && tx.execute(
+                "update vault set value=?,value_sha256=?,updated_at=? where label=? and deleted=0",
+                params![secret.expose(), hash(secret.expose()), ts, label],
+            )? != 0
+        {
+            let names: String = tx.query_row(
+                "select label||' '||coalesce(aliases,'') from vault where label=?",
+                [label],
+                |r| r.get(0),
+            )?;
+            if contains_secret(&tx, names.as_bytes())? {
+                return Err(Error::Invalid);
+            }
+        } else {
+            tx.execute("insert into vault(label,aliases,value,value_sha256,created_at,updated_at) values(?,?,?,?,?5,?5)",params![label,aliases.join("\n"),secret.expose(),hash(secret.expose()),ts])?;
+            let id = tx.last_insert_rowid();
+            if contains_secret(&tx, format!("{} {} ", label, aliases.join("\n")).as_bytes())? {
+                return Err(Error::Invalid);
+            }
+            for n in std::iter::once(label).chain(aliases) {
+                tx.execute(
+                    "insert into vault_names(name,owner) values(?,?)",
+                    params![n, id],
+                )?;
+            }
         }
         tx.execute(
             "update messages set text='[redacted]',redacted=1,
@@ -333,12 +368,6 @@ impl Store {
                 or instr(cast(role as blob),?1)>0",
             [secret.expose()],
         )?;
-        for n in std::iter::once(label).chain(aliases) {
-            tx.execute(
-                "insert into vault_names(name,owner) values(?,?)",
-                params![n, id],
-            )?;
-        }
         tx.commit()?;
         Ok(())
     }

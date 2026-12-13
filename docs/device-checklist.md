@@ -34,3 +34,9 @@
 - [ ] Measure first spoken words end to end on the A10, warm and cold. Targets are ≤5 s warm and ≤12 s cold. Record and revisit budgets using measured results.
 
 - Security audit follow-up (2026-12-14) — verify access controls for DB/WAL, snapshots, watchdog configuration and local sockets. With synthetic data only, check Android tombstone/core dump access and retention, then remeasure the patched SQLite build and vault guard latency on the A10.
+
+## Stage 06 gateway
+- [ ] In an owner-only directory check SQLite and socket modes, Android UID and SELinux access, loopback isolation, time zone fallback and restart after process death. Keep LAN disabled unless protected by an encrypted network.
+- [ ] Pair a disposable real Telegram bot on mobile data and Wi-Fi. Test private-chat ownership, command replies, PIN rejection alerts, deletion of the PIN command and temporary notice with synthetic data only. Confirm no vault value crosses the network.
+- [ ] Switch networks mid-poll and check TLS roots, reconnect/backoff, update replay, pending deletion and clock corrections after suspend.
+- [ ] Record idle poller battery drain over eight hours against an idle baseline with comparable signal and screen state. Target small additional drain. Record RSS, Argon2id peak and latency, socket response time and installed binary size on the actual target.

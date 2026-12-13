@@ -1,0 +1,7 @@
+pragma secure_delete=on;
+create table if not exists tokens(hash blob primary key, scopes text not null,window integer default -1,hits integer default 0);
+create table if not exists audit(id integer primary key,ts integer,code integer);
+create trigger if not exists trim_audit after insert on audit begin delete from audit where id<=new.id-4096; end;
+create table if not exists bot(id integer primary key check(id=1), owner integer, code blob, expires integer,pin text,offset integer default 0, failures integer default 0, locked integer default 0, alert integer, grant blob, until integer);
+insert or ignore into bot(id) values(1);
+create table if not exists outbox(id integer primary key, body text, message integer,due integer, temporary integer,tries integer default 0);

@@ -5,6 +5,7 @@ pub enum Listing {
     Reminders,
     Schedules,
     Jobs,
+    Questions,
     Nodes,
 }
 impl Store {
@@ -18,6 +19,7 @@ impl Store {
             Listing::Labels=>"select label from vault where deleted=0",
             Listing::Reminders=>"select id||' '||text from reminders where state='pending'",
             Listing::Schedules=>"select id||' '||text from schedules where enabled=1",
+            Listing::Questions=>"select id||' '||substr(payload,1,160) from jobs where kind='cloud_qa' and state='queued'",
             Listing::Jobs=>"select id||' '||kind||' '||state from jobs",
             Listing::Nodes=>"select coalesce(name,id) from nodes",
         };
