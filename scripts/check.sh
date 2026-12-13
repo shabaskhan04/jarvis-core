@@ -14,6 +14,7 @@ step "format";  cargo fmt --all -- --check || fail=1
 step "clippy";  cargo clippy --workspace --all-targets -- -D warnings || fail=1
 step "tests";   cargo test --workspace || fail=1
 step "probe"; ci/probe-test.sh timeout 30 sh tools/probe.sh || fail=1
+step "NDK temporary files"; bash ci/ndk-test.sh >/dev/null || fail=1
 
 step "cargo deny"
 PATH="$PATH:$HOME/.cargo/bin" cargo deny check licenses || fail=1

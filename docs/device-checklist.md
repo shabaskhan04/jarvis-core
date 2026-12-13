@@ -32,3 +32,5 @@
 ## Stage 05
 - [ ] Run eval_model.py with the shipped adapter and router grammar. Record JSON validity (100%), tool accuracy (target ≥90%), argument exact match, reader grounding (≥98%), abstention precision/recall, extractor F1 and vault isolation (100%). Tune offline confidence on held-out data.
 - [ ] Measure first spoken words end to end on the A10, warm and cold. Targets are ≤5 s warm and ≤12 s cold. Record and revisit budgets using measured results.
+
+- Security audit follow-up (2026-12-14) — verify access controls for DB/WAL, snapshots, watchdog configuration and local sockets. With synthetic data only, check Android tombstone/core dump access and retention, then remeasure the patched SQLite build and vault guard latency on the A10.
