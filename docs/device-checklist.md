@@ -28,3 +28,7 @@
 - [ ] Read back daemon and child oom_score_adj and affinity under Magisk and SELinux. Exercise watchdog respawn after kill and hang, child cleanup, and denied privilege fallbacks.
 - [ ] Measure cold and warm start latency for chat, embeddings, STT and TTS. Validate mmap without mlock, private endpoints, health checks, streaming, speech PCM and preload timing against actual builds.
 - [ ] Measure maximum sustained tokens/s before thermal throttling. Verify CPU capacities, battery and temperature paths and units, charging behavior, background deferral, polling CPU and daemon RSS on the A10.
+
+## Stage 05
+- [ ] Run eval_model.py with the shipped adapter and router grammar. Record JSON validity (100%), tool accuracy (target ≥90%), argument exact match, reader grounding (≥98%), abstention precision/recall, extractor F1 and vault isolation (100%). Tune offline confidence on held-out data.
+- [ ] Measure first spoken words end to end on the A10, warm and cold. Targets are ≤5 s warm and ≤12 s cold. Record and revisit budgets using measured results.
