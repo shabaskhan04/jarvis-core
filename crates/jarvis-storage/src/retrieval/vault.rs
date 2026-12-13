@@ -1,7 +1,7 @@
 use super::*;
 use rank::{expr, fuse, grams, top};
 impl Config {
-    fn reveal(&self) -> bool {
+    pub fn reveal(&self) -> bool {
         match self.channel {
             Channel::Local => true,
             Channel::Speech => self.confirmed,

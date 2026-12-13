@@ -32,3 +32,6 @@ Host tests cover 384 date/time combinations plus named phrases, invalid input, D
 
 ## Stage 04 host
 Release Linux host, empty service table, ci/governor.sh. Over 12.002 s wall time the timed harness including timeout and jarvisd used 0.000 s user and 0.003 s system CPU (about 0.025% of one core). Peak RSS 2,796 KiB including launcher overhead, below the 25 MB supervisor budget. Release jarvisd file 1,143,352 bytes. Heartbeat advanced after the 10 s idle poll. No inference, Android or loaded-service performance inferred.
+
+## Stage 05
+Host debug run of cargo test --offline -p jarvis-brain passed 10 unit tests in 1.66 s including 150 scripted dialogues (six families × 25 inputs), plus one compile-fail doctest in 0.04 s. These are test suite durations with fakes. No adapter accuracy or phone latency measured.

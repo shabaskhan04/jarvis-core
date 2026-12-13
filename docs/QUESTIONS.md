@@ -24,3 +24,8 @@
 - How long should hints and retries last? Use 5 s unused, 10 s readiness, exponential 1–32 s restart delays and one replay for idempotent requests before any output.
 - Which pressure and thermal thresholds? Treat new allocation stalls or scanning with exhausted swap as pressure. Defer background work on unknown battery/temperature or above 40 C battery temperature. Treat every model as heavy and serialize requests.
 - Which engine APIs? Use private loopback HTTP or Unix HTTP, GET readiness, llama.cpp JSON and SSE, and local speech wrappers with raw PCM. No offload or automatic cloud fallback. Reject on missing memory data.
+
+## Stage 05
+- What authorizes router writes or voice actions? Only direct trusted commands authorize changes. Routed writes must match explicit alternate forms verbatim. Vault and policy commands stay deterministic and local. Reject untrusted transcripts.
+- No cloud redaction policy, confidence calibration or live adapters yet. Default cloud off per session, require online and synthesis flags, redact identifiers conservatively, use scripted transport only. Start at mean log probability -1 pending tuning. Queue ordinary offline questions locally. Log metadata with both bodies redacted.
+- Which grammar and locale? English commands, ISO birthdays, caller-supplied IANA zone, explicit separators. Reserve later-stage controls with an unavailable response.
