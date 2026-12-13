@@ -14,6 +14,9 @@ macro_rules! schema {
                 }
             }
         }
+        pub(crate) fn fields() -> serde_json::Value {
+            serde_json::json!({$($name: [$(stringify!($field)),*]),*})
+        }
         pub fn grammar()->String{
             let mut arms=vec![];
             $(

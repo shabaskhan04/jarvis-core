@@ -423,10 +423,7 @@ impl<M: Model, C: Clock, E: Embedder> Brain<M, C, E> {
                     blocks.push((hit.id, prepare(&hit.text)));
                 }
                 let task = if cloud { Task::Cloud } else { Task::Reader };
-                if let Some(out) = self.generate(
-                    task,
-                    json!({"question":prepare(q),"untrusted_blocks":blocks}),
-                ) {
+                if let Some(out) = self.generate(task, reader_data(&prepare(q), &blocks)) {
                     if out.text.trim() == "NOT_FOUND" {
                         return Ok(fixed("missing"));
                     }
@@ -466,4 +463,25 @@ fn redact(text: &str, people: &[String]) -> String {
         })
         .collect::<Vec<_>>()
         .join(" ")
+}
+
+fn reader_data(question: &str, blocks: &[(i64, String)]) -> serde_json::Value {
+    json!({"question":question,"untrusted_blocks":blocks})
+}
+
+pub fn training_contract() -> serde_json::Value {
+    let system = |task| {
+        Prompt {
+            task,
+            data: String::new(),
+        }
+        .system()
+    };
+    json!({
+        "tools":router::fields(), "grammar":grammar(),
+        "extractor":rules::candidate_schema(),
+        "reader":reader_data("{question}", &[(0,"{text}".into())]),
+        "system":{"router":system(Task::Router),"reader":system(Task::Reader),
+                  "extractor":system(Task::Extractor),"butler":system(Task::Chat)}
+    })
 }

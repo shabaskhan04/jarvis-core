@@ -46,3 +46,8 @@
 - [ ] Probe tinycap stdin/stdout conventions, gain, sample format and 16 kHz mono. Check silence endpoint, recording cap, Termux:API private file access and no-mic fallback.
 - [ ] Measure Whisper real-time factor, governor thread count, pressure and peak RSS on available A53/A73 cores. Confirm no overlap and measure button-to-first-word latency.
 - [ ] Verify FFmpeg libopus, espeak-ng, optional Piper, tinyplay stdin, Termux and cmd media against the audio HAL. Test confirmation using dummy data only. Verify paired Telegram audio with public fixtures.
+
+## Stage 14
+- [ ] Probe installed server flags, private model path, available storage and memory. Verify hashes against the trusted manifest and reject a corrupt copy.
+- [ ] On the same quantised base compare LoRA loaded, disabled and merged for tokens/s, peak RAM, thermal readings and throttling through repeated router plus reader turns. Stop on resource pressure and restore the previous profile.
+- [ ] Rerun held-out routing, argument and vault gates with device quantisation. Check per-request adapter scales and repeat for the merged candidate before choosing a profile.

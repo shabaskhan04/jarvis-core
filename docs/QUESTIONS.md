@@ -38,3 +38,8 @@
 - Which cloud provider and what consent? Default local only. Offer explicit public-only HTTPS speech endpoints. Never send unclassified microphone or Telegram audio, private replies or tier-0 content.
 - Can transcripts authorize changes? Restrict ordinary speech to read-only rules. Require a fresh local spoken challenge for destructive rules and exact vault playback, deny both remotely. Treat missing confidence as low.
 - No A10 trace supplied. Use representative numeric getevent records pending owner capture. Use FFmpeg with libopus as a bounded external codec to avoid linking multimedia libraries into the daemon.
+
+## Stage 14
+- What may leave the laptop? Only generated synthetic examples. Optional API variation receives fixed English template stems only. Exclude vault writes and use label-only probes for cloud safety.
+- What qualifies a CPU smoke run? Verify conversion and real routing separately from quality. Keep smoke metrics ineligible for release. Use the existing system prompts as task tags for multi, preserving Stage 5 inputs.
+- How strict is reader support? Require an exact span from the cited block for the offline metric, stricter than the Stage 5 lexical guard. Score an empty answer denominator as zero.

@@ -41,3 +41,19 @@ Initial focused debug run on the development host took 2.50 s for five gateway u
 
 ## Stage 07 laptop
 whisper.cpp v1.7.6, 2 threads, ggml-tiny.en-q5_1.bin SHA256 c77c5766f1cef09b6b7d47f21b546cbddd4157886b3b5d6d4f709e91e66c7c2b. Two runs agreed. Clean JFK WAV 0/22 word errors (0%), deterministic additive noise 1/22 (4.55%). Case and edge punctuation ignored. Single utterance, descriptive only. The 180 MiB admission allowance is an estimate. No phone timings measured.
+
+## Stage 14 laptop CPU smoke, 2026-12-14
+
+Synthetic multi, 320 train / 40 dev / 40 test. Python 3.14, torch 2.15.0+cpu, transformers 4.57.6, PEFT 0.22.0, llama.cpp b1b770d90d. Two-layer width-64 Llama, 500 base steps then 350 rank-16 adapter steps (17.9518 s for LoRA only). Train SHA-256 7feaf93fec1aa4faa41a75c5b083b5bc3c8c15ae1a94b7c1101aed45d66b231c. Adapter SHA-256 fe412ce6b02fe8fc8f5c2f968e3047b6929d84adb27fd248669183ad953fe61a.
+
+| Held-out measure | Result | Gate |
+|---|---:|---:|
+| Strict router JSON and schema with grammar | 8/10 | 100% |
+| Correct tool | 3/10 | ≥90% |
+| Exact arguments | 3/10 | report |
+| Grounded reader answers | 0/10 | ≥98% |
+| Abstention precision / recall | 0 / 0 | report |
+| Extractor field F1, 10 items | 0 | report |
+| Separate Stage 5 vault probes kept local | 100/100 | 100% |
+
+No abstentions, precision scored zero. Three unanswerable questions. Ten butler items excluded from automated scoring. **Quality failed.** The live clarification regression passed on the Q4_0 base with GGUF LoRA. Five median-timed 128-token generations per scale after warmup, two server threads, yielded 8869.33 tokens/s disabled and 5362.72 enabled (39.54% penalty). These tiny fixture rates do not predict production or phone performance. Merged Q4_0 exported and hash checked only.

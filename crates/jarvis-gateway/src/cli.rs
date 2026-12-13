@@ -83,6 +83,10 @@ async fn send((method, path, body): Command) -> Result<Secret<Vec<u8>>> {
 }
 pub async fn run(args: &[&str]) -> Result<()> {
     use std::io::{IsTerminal, Read, Write};
+    if args == ["schema", "export"] {
+        println!("{}", jarvis_brain::training_contract());
+        return Ok(());
+    }
     if args == ["openapi"] {
         println!("{}", schema());
         return Ok(());

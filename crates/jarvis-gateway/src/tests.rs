@@ -274,3 +274,54 @@ fn voice_owner_and_replay() {
         assert_eq!(count, expected);
     }
 }
+
+#[test]
+#[ignore = "requires local Stage 14 llama-server with the adapter enabled"]
+fn stage14_router() {
+    use jarvis_brain::{Brain, Completion, Context, Model, Prompt, Reply, Task};
+    struct Live;
+    impl Model for Live {
+        fn complete(&mut self, p: &Prompt) -> Option<Completion> {
+            assert_eq!(p.task(), Task::Router);
+            let body = json!({"messages":[{"role":"system","content":p.system()},{"role":"user","content":p.data()}],"grammar":p.grammar()?,"temperature":0,"max_tokens":96});
+            let agent: ureq::Agent = ureq::Agent::config_builder()
+                .timeout_global(Some(std::time::Duration::from_secs(30)))
+                .max_redirects(0)
+                .proxy(None)
+                .build()
+                .into();
+            let bytes = agent
+                .post("http://127.0.0.1:18094/v1/chat/completions")
+                .header("Content-Type", "application/json")
+                .send(body.to_string().as_bytes())
+                .ok()?
+                .body_mut()
+                .with_config()
+                .limit(65536)
+                .read_to_vec()
+                .ok()?;
+            let v: Value = serde_json::from_slice(&bytes).ok()?;
+            let text = v["choices"][0]["message"]["content"].as_str()?.to_string();
+            assert!(
+                serde_json::from_str::<Value>(&text).ok()
+                    == Some(json!({"tool":"clarify","args":{}}))
+            );
+            Some(Completion {
+                text,
+                log_probs: vec![],
+            })
+        }
+    }
+    let mut brain = Brain::new(
+        jarvis_storage::Store::open(":memory:").unwrap(),
+        Live,
+        jarvis_core::Fake::default(),
+        jarvis_storage::retrieval::FakeEmbedder,
+        "UTC",
+    );
+    brain.tape = jarvis_brain::Tape::Record(vec![]);
+    assert!(
+        matches!(brain.handle("which one did you mean",Context::default()),Ok(Reply::Text(t)) if t=="Could you clarify?")
+    );
+    assert!(matches!(brain.tape,jarvis_brain::Tape::Record(ref calls) if calls.len()==1));
+}
