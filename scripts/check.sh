@@ -13,10 +13,10 @@ fi
 step "format";  cargo fmt --all -- --check || fail=1
 step "clippy";  cargo clippy --workspace --all-targets -- -D warnings || fail=1
 step "tests";   cargo test --workspace || fail=1
+step "probe"; ci/probe-test.sh timeout 30 sh tools/probe.sh || fail=1
 
-if command -v cargo-deny >/dev/null && [ -f deny.toml ]; then
-  step "cargo deny"; cargo deny check || fail=1
-fi
+step "cargo deny"
+PATH="$PATH:$HOME/.cargo/bin" cargo deny check licenses || fail=1
 if command -v cargo-audit >/dev/null; then
   step "cargo audit"; cargo audit || echo "WARN: cargo audit reported issues (review)"
 fi
