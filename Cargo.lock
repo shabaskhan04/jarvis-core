@@ -433,6 +433,7 @@ dependencies = [
  "jarvis-brain",
  "jarvis-core",
  "jarvis-storage",
+ "jarvis-voice",
  "jiff",
  "rusqlite",
  "rustls",
@@ -464,6 +465,18 @@ dependencies = [
  "rusqlite",
  "serde_json",
  "sha2",
+]
+
+[[package]]
+name = "jarvis-voice"
+version = "0.1.0"
+dependencies = [
+ "jarvis-core",
+ "jarvis-services",
+ "libc",
+ "rustls",
+ "serde_json",
+ "ureq",
 ]
 
 [[package]]

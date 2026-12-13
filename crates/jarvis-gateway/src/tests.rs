@@ -93,6 +93,7 @@ struct FakeBot {
 impl BotApi for FakeBot {
     fn call(&mut self, method: &str, body: &Value) -> std::result::Result<Value, i64> {
         match method {
+            "getFile" => Err(0),
             "getUpdates" => Ok(Value::Array(self.updates.drain(..).collect())),
             "sendMessage" if self.limited => {
                 self.limited = false;
@@ -247,4 +248,29 @@ async fn records_and_vault_policy() {
             .unwrap(),
         2
     );
+}
+
+#[test]
+fn voice_owner_and_replay() {
+    let g = Gateway::open(":memory:", ":memory:", 30).unwrap();
+    g.lock()
+        .unwrap()
+        .state
+        .execute("update bot set owner=9", [])
+        .unwrap();
+    let mut bot = FakeBot::default();
+    let clock = jarvis_core::Fake::default();
+    for (id, chat, expected) in [(1, 8, 0), (2, 9, 1)] {
+        let mut u = update(id, chat, "/vault");
+        u["message"]["voice"] = json!({"file_id":"test","duration":1});
+        bot.updates.extend([u.clone(), u]);
+        step(&g, &mut bot, &clock).unwrap();
+        let count: i64 = g
+            .lock()
+            .unwrap()
+            .state
+            .query_row("select count(*) from outbox", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(count, expected);
+    }
 }

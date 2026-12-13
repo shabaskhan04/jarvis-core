@@ -147,6 +147,7 @@ async fn serve() -> Result<()> {
         .parse()
         .map_err(|_| BAD)?;
     let gate = Gateway::open("jarvis.db", "gateway.db", delay)?;
+    super::voice::start(gate.clone());
     if let Ok(token) = std::env::var("JARVIS_BOT_TOKEN") {
         let g = gate.clone();
         std::thread::Builder::new()

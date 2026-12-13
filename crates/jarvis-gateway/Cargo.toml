@@ -5,6 +5,7 @@ edition="2021"
 publish=false
 
 [dependencies]
+jarvis-voice={path="../jarvis-voice"}
 jarvis-core={path="../jarvis-core"}
 jarvis-brain={path="../jarvis-brain"}
 jarvis-storage={path="../jarvis-storage"}

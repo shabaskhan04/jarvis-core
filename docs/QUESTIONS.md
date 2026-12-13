@@ -33,3 +33,8 @@
 ## Stage 06
 - Telegram reveal conflicts with the absolute ban on sending vault bytes to cloud APIs or messages. Use a temporary notice after Argon2id verification, with a short-lived exact-label grant redeemable only on the private Unix socket. Set PIN locally during pairing. Require explicit confirmation for every reveal, including phrases. No remote value transport.
 - Section 13 leaves DTOs, limits, CLI syntax and stage dependencies open. See stage-06.md. Prefer owner-only operations, explicit unavailability for absent backends and conservative chat permissions. No automatic LAN exposure. Treat the Stage 06 brief as the implementation boundary for later CLI and MCP features.
+
+## Stage 07
+- Which cloud provider and what consent? Default local only. Offer explicit public-only HTTPS speech endpoints. Never send unclassified microphone or Telegram audio, private replies or tier-0 content.
+- Can transcripts authorize changes? Restrict ordinary speech to read-only rules. Require a fresh local spoken challenge for destructive rules and exact vault playback, deny both remotely. Treat missing confidence as low.
+- No A10 trace supplied. Use representative numeric getevent records pending owner capture. Use FFmpeg with libopus as a bounded external codec to avoid linking multimedia libraries into the daemon.

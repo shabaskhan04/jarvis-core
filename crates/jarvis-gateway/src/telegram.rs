@@ -49,12 +49,12 @@ impl Gateway {
         if sql(self.state.execute("insert into outbox(body,message,due,temporary) select ?,?,?,? where (select count(*) from outbox)<256",params![body,message,due,temp]))?==0{return Err(LIMIT)}
         Ok(())
     }
-    fn update(&mut self, u: &Value, ts: i64) -> Result<()> {
+    fn claim(&mut self, u: &Value) -> Result<Option<i64>> {
         let Some(id) = u["update_id"]
             .as_i64()
             .filter(|id| (0..i64::MAX).contains(id))
         else {
-            return Ok(());
+            return Ok(None);
         };
         // Claim before calling the brain so replay cannot repeat a write.
         if sql(self
@@ -62,19 +62,22 @@ impl Gateway {
             .execute("update bot set offset=?1+1 where offset<=?1", [id]))?
             == 0
         {
-            return Ok(());
+            return Ok(None);
         }
         let m = &u["message"];
         let Some(chat) = m["chat"]["id"].as_i64().filter(|id| *id > 0) else {
-            return Ok(());
+            return Ok(None);
         };
         if m["chat"]["type"] != "private"
             || m["from"]["id"] != chat
             || !m["forward_origin"].is_null()
             || !m["via_bot"].is_null()
         {
-            return Ok(());
+            return Ok(None);
         }
+        Ok(Some(chat))
+    }
+    fn update(&mut self, m: &Value, chat: i64, ts: i64) -> Result<()> {
         let Some(s) = m["text"]
             .as_str()
             .filter(|s| s.len() <= 1024 && !s.chars().any(char::is_control))
@@ -162,6 +165,11 @@ impl Gateway {
     }
 }
 pub(super) trait BotApi {
+    fn download(&mut self, _path: &str) -> Option<Vec<u8>> {
+        None
+    }
+    fn upload(&mut self, _chat: i64, _note: &[u8]) {}
+
     fn call(&mut self, method: &str, body: &Value) -> std::result::Result<Value, i64>;
 }
 struct Telegram {
@@ -170,6 +178,54 @@ struct Telegram {
     origin: String,
 }
 impl BotApi for Telegram {
+    fn download(&mut self, path: &str) -> Option<Vec<u8>> {
+        if !path.starts_with("voice/")
+            || path.contains("..")
+            || !path
+                .bytes()
+                .all(|c| c.is_ascii_alphanumeric() || b"_./-".contains(&c))
+        {
+            return None;
+        }
+        let mut response = self
+            .agent
+            .get(format!(
+                "{}/file/bot{}/{}",
+                self.origin,
+                self.token.expose(),
+                path
+            ))
+            .call()
+            .ok()?;
+        if !response.status().is_success() {
+            return None;
+        }
+        response
+            .body_mut()
+            .with_config()
+            .limit(2_000_000)
+            .read_to_vec()
+            .ok()
+    }
+    fn upload(&mut self, chat: i64, note: &[u8]) {
+        let boundary = "jarvisAudioBoundary";
+        let mut body=format!("--{boundary}\r\nContent-Disposition: form-data; name=\"chat_id\"\r\n\r\n{chat}\r\n--{boundary}\r\nContent-Disposition: form-data; name=\"voice\"; filename=\"reply.ogg\"\r\nContent-Type: audio/ogg\r\n\r\n").into_bytes();
+        body.extend_from_slice(note);
+        body.extend_from_slice(format!("\r\n--{boundary}--\r\n").as_bytes());
+        let _ = self
+            .agent
+            .post(format!(
+                "{}/bot{}/sendVoice",
+                self.origin,
+                self.token.expose()
+            ))
+            .header(
+                "Content-Type",
+                format!("multipart/form-data; boundary={boundary}"),
+            )
+            .send(body);
+    }
+
     fn call(&mut self, method: &str, body: &Value) -> std::result::Result<Value, i64> {
         let url = format!("{}/bot{}/{}", self.origin, self.token.expose(), method);
         let data = self
@@ -273,9 +329,39 @@ pub(super) fn step(g: &Shared, api: &mut impl BotApi, clock: &impl Clock) -> Res
             _ => return Err(DOWN),
         };
         let ts = clock.unix_seconds().ok_or(DOWN)?;
-        let mut gate = g.lock().map_err(|_| DOWN)?;
         for u in result.as_array().ok_or(DOWN)?.iter().take(8) {
-            gate.update(u, ts)?
+            let mut gate = g.lock().map_err(|_| DOWN)?;
+            let Some(chat) = gate.claim(u)? else { continue };
+            let m = &u["message"];
+            let v = &m["voice"];
+            if v.is_null() {
+                gate.update(m, chat, ts)?;
+                continue;
+            }
+            let owner: Option<i64> = sql(gate
+                .state
+                .query_row("select owner from bot", [], |r| r.get(0)))?;
+            if owner != Some(chat) || !v["duration"].as_u64().is_some_and(|d| d <= 30) {
+                continue;
+            }
+            let Some(id) = v["file_id"].as_str().filter(|s| s.len() <= 512) else {
+                continue;
+            };
+            if store(gate.db.contains_secret(id))? {
+                continue;
+            }
+            drop(gate);
+            let (text, note) = voice_note(g, api, id)
+                .unwrap_or_else(|| ("Voice unavailable. Please send text.".into(), None));
+            let gate = g.lock().map_err(|_| DOWN)?;
+            if store(gate.db.contains_secret(&text))? {
+                continue;
+            }
+            gate.queue(Some(&text), None, ts, false)?;
+            drop(gate);
+            if let Some(data) = note {
+                api.upload(chat, &data)
+            }
         }
     }
     Ok(0)
@@ -361,4 +447,21 @@ async fn bot_http() {
     .await
     .unwrap();
     server.abort()
+}
+
+fn voice_note(g: &Shared, api: &mut impl BotApi, id: &str) -> Option<(String, Option<Vec<u8>>)> {
+    let model = std::env::var("WHISPER_MODEL").ok()?;
+    let file = api.call("getFile", &json!({"file_id":id})).ok()?;
+    if file["file_size"].as_u64()? > 2_000_000 {
+        return None;
+    }
+    let note = api.download(file["file_path"].as_str()?)?;
+    let p = jarvis_voice::decode(&note).ok()?;
+    voice::remote(
+        g,
+        &p,
+        model,
+        std::env::var("JARVIS_VOICE_REPLY").as_deref() == Ok("1"),
+    )
+    .ok()
 }

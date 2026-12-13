@@ -1,7 +1,7 @@
 pub mod clients;
 mod governor;
 mod process;
-pub use governor::ResourceGovernor;
+pub use governor::{threads, ResourceGovernor};
 use jarvis_core::{Clock, Fs, Net, Proc, System};
 pub use process::ServiceProc;
 use serde::Deserialize;

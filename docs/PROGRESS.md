@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Current state
-Stage 04 host acceptance passed. See the Stage 04 handoff below. Phone checks remain open.
+Stage 07 host checks passed. See the Stage 07 handoff below. Phone checks remain open.
 
 ## Done
 - Rust workspace, CI, license gate, Secret redaction and platform adapters with fakes.
@@ -49,3 +49,7 @@ See [security-audit.md](security-audit.md) for evidence and residual risks. Fixe
 Implemented jarvis-gateway, generated OpenAPI, scoped loopback and optional private-interface HTTP, Unix-socket CLI, persistent Telegram pairing, polling, update claims, outbox, Argon2id lockout, alerts and deletion. Extended storage for alias-preserving vault updates and queued question listings. Host scripts/check.sh passed with loopback access, including the canary, fake Bot API and real CLI socket round trip.
 
 See stage-06.md and QUESTIONS.md for the permission model and limits. Telegram grants a one-time local reveal after PIN verification. Its temporary message contains only a notice. HTTP reveal stays denied. Keep the gateway database private and separate from portable recovery. The current brain adapter has no live model. Search falls back to lexical retrieval. SSE emits a completed reply. Voice, sync and MCP are authenticated unavailable routes. Device and live network validation are pending in device-checklist.md. Stage 07 has not started.
+
+## Stage 07 handoff
+Implemented jarvis-voice, local button and owner-only Telegram paths, sequential governor admission, local speech engines, privacy checks and optional public cloud adapters. Host gate and separate real Whisper measurement passed. See stage-07.md for activation and metrics.md for WER.
+Speech uses restricted rules. Exact vault playback and cancellations require fresh local confirmation. Cloud is disconnected from private sources. No A10 results, live Telegram, cloud provider or real audio HAL verification. Recorded touch rejection and synthetic key tests need supplementing with owner traces. Next session should retain the voice privacy boundary and follow device-checklist.md. Stage 08 untouched.

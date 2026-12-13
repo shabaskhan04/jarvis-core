@@ -72,7 +72,7 @@ impl ResourceGovernor {
         available.saturating_sub(self.reserve_mb.saturating_mul(1024))
     }
 }
-pub(crate) fn threads(fs: &impl Fs) -> u32 {
+pub fn threads(fs: &impl Fs) -> u32 {
     let capacities: Vec<_> = (0..64)
         .filter_map(|i| number(fs, &format!("/sys/devices/system/cpu/cpu{i}/cpu_capacity")))
         .collect();
@@ -85,4 +85,12 @@ pub(crate) fn rss(fs: &impl Fs, pid: u32) -> u64 {
     read(fs, &format!("/proc/{pid}/status"))
         .and_then(|text| kb(&text, "VmRSS:"))
         .unwrap_or_default()
+}
+
+impl ResourceGovernor {
+    /// Keep transient voice engines mutually exclusive across daemon workers.
+    pub fn voice_turn() -> Option<std::sync::MutexGuard<'static, ()>> {
+        static ACTIVE: std::sync::Mutex<()> = std::sync::Mutex::new(());
+        ACTIVE.try_lock().ok()
+    }
 }

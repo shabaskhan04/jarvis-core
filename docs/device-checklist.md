@@ -40,3 +40,9 @@
 - [ ] Pair a disposable real Telegram bot on mobile data and Wi-Fi. Test private-chat ownership, command replies, PIN rejection alerts, deletion of the PIN command and temporary notice with synthetic data only. Confirm no vault value crosses the network.
 - [ ] Switch networks mid-poll and check TLS roots, reconnect/backoff, update replay, pending deletion and clock corrections after suspend.
 - [ ] Record idle poller battery drain over eight hours against an idle baseline with comparable signal and screen state. Target small additional drain. Record RSS, Argon2id peak and latency, socket response time and installed binary size on the actual target.
+
+## Stage 07
+- [ ] Record numeric getevent -t down/repeat/up on the A10. Verify the event node, key code, su permissions, 700 ms hold, tap toggle, vibration command/sysfs and barge-in.
+- [ ] Probe tinycap stdin/stdout conventions, gain, sample format and 16 kHz mono. Check silence endpoint, recording cap, Termux:API private file access and no-mic fallback.
+- [ ] Measure Whisper real-time factor, governor thread count, pressure and peak RSS on available A53/A73 cores. Confirm no overlap and measure button-to-first-word latency.
+- [ ] Verify FFmpeg libopus, espeak-ng, optional Piper, tinyplay stdin, Termux and cmd media against the audio HAL. Test confirmation using dummy data only. Verify paired Telegram audio with public fixtures.
