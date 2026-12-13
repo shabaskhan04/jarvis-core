@@ -9,3 +9,23 @@ No service RSS measurements yet. The §5 estimates for jarvisd, chat, embedding,
 
 ## Stage 01
 Laptop x86_64 debug CLI, empty schema v1 after close, measured with stat. Both jarvis.db and its VACUUM INTO snapshot were 249,856 bytes each, mode 0600. This excludes transient WAL/SHM files. The 4 MiB page cache is a configured target. Actual cache use and eMMC latency remain unmeasured.
+
+## Stage 02 host measurements
+
+Release in-memory SQLite scan, 100,000 identical 384-byte vectors, top 50 including row access. Two host runs measured 124 ms and 47 ms. No A10 timing inferred. AArch64 Android QEMU dot products matched the scalar reference for lengths 1–513 including tails and mixed signs.
+
+Needle fixture with 20,000 chunks and 500 entries passed 2,000/2,000 exact name and alias queries, 500/500 fragment label checks, 1,000 typo/distractor checks with no value returned, and 200/200 absent queries. Zero wrong values.
+
+Public LoCoMo10 fake embedding baseline and CI floors (one percentage point lower), repeated with identical results.
+
+| Category | Questions | Recall@6 | Floor |
+|---|---:|---:|---:|
+| Single-hop | 841 | 44.034879% | 43.034879% |
+| Multi-hop | 282 | 12.428527% | 11.428527% |
+| Temporal | 321 | 49.169263% | 48.169263% |
+| Open-domain | 92 | 13.957510% | 12.957510% |
+
+Local reader accuracy and cloud reader accuracy are both unmeasured. No owner dataset was supplied.
+
+## Stage 03
+Host tests cover 384 date/time combinations plus named phrases, invalid input, DST, restarts and clock jumps. The flaky sink recorded 10 distinct deliveries from 12 calls with two lost acknowledgements. The bundled jiff-tzdb 0.1.10 concatenated data file measures 207,040 bytes (wc -c). Device memory, linked binary impact and wake latency remain unmeasured.

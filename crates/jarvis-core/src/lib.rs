@@ -39,12 +39,20 @@ const MAX_BYTES: usize = 65536;
 pub const MAX_SAMPLES: usize = MAX_BYTES / 2;
 
 pub trait Clock {
+    fn sleep_ms(&self, ms: u64);
+    fn unix_seconds(&self) -> Option<i64>;
     fn elapsed_ms(&self) -> u128;
 }
 pub trait Proc {
+    fn timezone(&self) -> Option<String> {
+        None
+    }
     fn pid(&self) -> u32;
 }
 pub trait Net {
+    fn embeddings(&self, _port: u16, _body: &[u8]) -> Result<Vec<u8>, Error> {
+        Err(Error::Unavailable)
+    }
     fn reachable(&self, addr: SocketAddr) -> bool;
 }
 pub trait Fs {
@@ -68,16 +76,78 @@ impl System {
     }
 }
 impl Clock for System {
+    fn sleep_ms(&self, ms: u64) {
+        std::thread::sleep(Duration::from_millis(ms))
+    }
+    fn unix_seconds(&self) -> Option<i64> {
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .ok()?
+            .as_secs()
+            .try_into()
+            .ok()
+    }
     fn elapsed_ms(&self) -> u128 {
         self.start.elapsed().as_millis()
     }
 }
 impl Proc for System {
+    #[cfg(target_os = "android")]
+    fn timezone(&self) -> Option<String> {
+        unsafe extern "C" {
+            fn __system_property_get(
+                name: *const std::ffi::c_char,
+                value: *mut std::ffi::c_char,
+            ) -> i32;
+        }
+        let mut buf = [0u8; 92];
+        // SAFETY: constant NUL-terminated name and Android PROP_VALUE_MAX writable bytes.
+        let n = unsafe {
+            __system_property_get(c"persist.sys.timezone".as_ptr(), buf.as_mut_ptr().cast())
+        };
+        (n > 0).then(|| {
+            std::str::from_utf8(buf.get(..n as usize)?)
+                .ok()
+                .map(String::from)
+        })?
+    }
     fn pid(&self) -> u32 {
         std::process::id()
     }
 }
 impl Net for System {
+    fn embeddings(&self, port: u16, body: &[u8]) -> Result<Vec<u8>, Error> {
+        use std::io::Write;
+        let deadline = Instant::now() + Duration::from_secs(5);
+        let request = || -> std::io::Result<Vec<u8>> {
+            let mut s =
+                TcpStream::connect_timeout(&([127, 0, 0, 1], port).into(), Duration::from_secs(1))?;
+            s.set_write_timeout(Some(Duration::from_secs(1)))?;
+            write!(s,"POST /v1/embeddings HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",body.len())?;
+            s.write_all(body)?;
+            let mut response = Vec::new();
+            let mut buf = [0; 4096];
+            while response.len() <= 256 * 1024 {
+                s.set_read_timeout(Some(deadline.saturating_duration_since(Instant::now())))?;
+                let n = s.read(&mut buf)?;
+                if n == 0 {
+                    break;
+                }
+                response.extend_from_slice(&buf[..n]);
+            }
+            Ok(response)
+        };
+        let bytes = request().map_err(|_| Error::Unavailable)?;
+        if bytes.len() > 256 * 1024 || !bytes.starts_with(b"HTTP/1.1 200 ") {
+            return Err(Error::Unavailable);
+        }
+        let start = bytes
+            .windows(4)
+            .position(|b| b == b"\r\n\r\n")
+            .ok_or(Error::Unavailable)?
+            + 4;
+        Ok(bytes[start..].to_vec())
+    }
     fn reachable(&self, addr: SocketAddr) -> bool {
         TcpStream::connect_timeout(&addr, Duration::from_secs(2)).is_ok()
     }
@@ -114,6 +184,8 @@ impl Audio for System {
 
 #[derive(Default)]
 pub struct Fake {
+    pub wall: i64,
+    pub timezone: Option<String>,
     pub elapsed_ms: u128,
     pub pid: u32,
     pub online: bool,
@@ -121,11 +193,18 @@ pub struct Fake {
     pub samples: Vec<i16>,
 }
 impl Clock for Fake {
+    fn sleep_ms(&self, _ms: u64) {}
+    fn unix_seconds(&self) -> Option<i64> {
+        Some(self.wall)
+    }
     fn elapsed_ms(&self) -> u128 {
         self.elapsed_ms
     }
 }
 impl Proc for Fake {
+    fn timezone(&self) -> Option<String> {
+        self.timezone.clone()
+    }
     fn pid(&self) -> u32 {
         self.pid
     }
