@@ -2,6 +2,7 @@ mod cli;
 mod telegram;
 #[cfg(test)]
 mod tests;
+mod voice;
 use axum::{
     body::to_bytes,
     extract::{Query, Request, State},

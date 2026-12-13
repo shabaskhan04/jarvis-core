@@ -38,3 +38,6 @@ Host debug run of cargo test --offline -p jarvis-brain passed 10 unit tests in 1
 
 ## Stage 06 host checks · 2026-12-14
 Initial focused debug run on the development host took 2.50 s for five gateway unit tests including the loopback Bot API. The separate CLI process and Unix socket test took 0.92 s including two Argon2id operations. Cargo-reported test times exclude compilation. Fake clock deadlines are test inputs. No phone timing, RAM, battery or live Telegram measurements.
+
+## Stage 07 laptop
+whisper.cpp v1.7.6, 2 threads, ggml-tiny.en-q5_1.bin SHA256 c77c5766f1cef09b6b7d47f21b546cbddd4157886b3b5d6d4f709e91e66c7c2b. Two runs agreed. Clean JFK WAV 0/22 word errors (0%), deterministic additive noise 1/22 (4.55%). Case and edge punctuation ignored. Single utterance, descriptive only. The 180 MiB admission allowance is an estimate. No phone timings measured.
