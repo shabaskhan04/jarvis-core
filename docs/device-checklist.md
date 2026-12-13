@@ -6,3 +6,8 @@
 - [ ] Confirm ABI selection, executable paths, root and SELinux service permissions, cgroups, memory after boot, swap, CPU topology, battery and thermal readings. Test input keys, playback and capture in practice.
 - [ ] Repeat with an approved HTTPS target, a cooperating LAN peer and a large non-sensitive local file. Verify sustained cold reads separately.
 - [ ] Re-measure the baseline and each available §5 service on the A10. Check actual native builds and instruction compatibility before deployment.
+
+## Stage 01
+- [ ] Verify bundled SQLite on the selected A10 ABI in a private directory. Check WAL, permissions, FTS5/trigram, backup space and snapshot recovery on eMMC.
+- [ ] Measure transaction latency, checkpoint stalls, actual cache use and peak RSS during writes and archive restore.
+- [ ] With owner approval and disposable test data, power down mid-write using the stage brief procedure. Reopen and check SQLite integrity, foreign keys, FTS consistency and committed history. Record any recent transaction loss under synchronous=NORMAL.
