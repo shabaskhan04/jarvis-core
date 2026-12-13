@@ -1,0 +1,16 @@
+/target
+/dist
+/.session
+*.gguf
+*.safetensors
+*.db
+*.db-wal
+*.db-shm
+secrets.toml
+.env
+.env.*
+node_modules/
+.next/
+__pycache__/
+*.pyc
+.venv/
