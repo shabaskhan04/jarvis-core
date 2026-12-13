@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Current state
-Stage 00 laptop acceptance passed on branch stage-00. No tag created. Stage 01 results follow below.
+Stage 04 host acceptance passed. See the Stage 04 handoff below. Phone checks remain open.
 
 ## Done
 - Rust workspace, CI, license gate, Secret redaction and platform adapters with fakes.
@@ -29,3 +29,8 @@ Only unique normalized vault names authorize a value after policy and integrity 
 Host acceptance complete. All four Stage 03 tests and scripts/check.sh passed including the canary. Added injected wall time and sleep, Android timezone lookup, English and numeric cron parsing, transactional ordered catch-up and independent channel retries. Existing Stage 01 schema suffices. See stage-03.md and QUESTIONS.md for DST and delivery choices.
 
 Next session should preserve the single dispatcher and stable per-occurrence keys. Acknowledgement loss requires durable sink deduplication. Live transports, Android notifications and real suspend/NTP behavior remain unverified or deferred to their assigned stages. Stage 04 has not started.
+
+## Stage 04
+Nine host tests passed, including fake memory, time and pressure, process death, reaping, bounded replay and mock servers. scripts/check.sh passed with licenses and secret canary. Both Android ABIs passed cargo check only. See metrics.md for the idle release measurement.
+
+Added jarvis-services, jarvisd, the Magisk watchdog and ci/governor.sh. Use the single synchronous manager and its local clients. Fail closed on unknown memory, expire unused hints after five seconds and never replay partially emitted text. See stage-04.md and QUESTIONS.md. A long request delays manager polling. The binary runs the heartbeat and monitor with optional startup hint. Event sources and actual model integrations remain outstanding. Verify the phone, privileges, endpoints, wrappers and thresholds per device-checklist.md before deployment. Stage 05 has not started.
