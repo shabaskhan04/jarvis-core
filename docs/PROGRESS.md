@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Current state
-Stage 00 laptop acceptance passed on branch stage-00. No tag created. Stage 01 has not started.
+Stage 00 laptop acceptance passed on branch stage-00. No tag created. Stage 01 results follow below.
 
 ## Done
 - Rust workspace, CI, license gate, Secret redaction and platform adapters with fakes.
@@ -14,3 +14,8 @@ Stage 00 laptop acceptance passed on branch stage-00. No tag created. Stage 01 h
 
 ## Next session
 Read the assigned stage brief first after AGENTS.md and this file. Use the platform traits and preserve canary redaction. Do not use QEMU for performance or infer A10 capabilities from laptop output.
+
+## Stage 01
+Laptop acceptance passed on stage-01. Added jarvis-storage, numbered migration, FTS and oplog triggers, repositories, fact history, exact vault lookup with hash checks, forget, snapshot and portable archive CLI. Seven storage tests cover 500 seeded operations, canary isolation, migration/reopen, SIGKILL inside supersession, snapshot recovery, malformed import rollback and byte-identical portable round trips. scripts/check.sh passed.
+
+Next session should read docs/stage-01.md and docs/QUESTIONS.md. Classify sensitive commands before logging or storage. JSON deliberately excludes vault data. Purge clears it. Full private snapshots preserve it. Oplog records IDs and operations without payloads. Real A10 validation remains in docs/device-checklist.md. Stage 02 has not started.
