@@ -60,3 +60,6 @@ No abstentions, precision scored zero. Three unanswerable questions. Ten butler 
 
 ## Stage 08
 Host debug focused run with loopback fake providers and in-memory SQLite, excluding compilation, reported 8 gateway tests in 0.23 s and 2 storage tests in 0.06 s. Backoff tests use simulated time. No mobile latency, device resource, TLS or live billing measurements.
+
+## Stage 10 host
+Five fake-shell tests passed in 0.00 s as rounded by the Rust test harness. This excludes compilation and Android process costs. No phone latency, memory or command support measured.

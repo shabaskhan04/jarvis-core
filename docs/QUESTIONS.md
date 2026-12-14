@@ -48,3 +48,7 @@
 - Section 8.4 describes vault lookup. Keep that local. Use the Stage 8 brief and §14 for escalation. Cloud defaults off, ask requires per-job owner approval, and only public tasks qualify.
 - Exactly-once remote push cannot be inferred after lost acknowledgements. Commit one keyed local notification with the result and require the notification sink to replace by key. Surface ambiguous sends as unknown.
 - No shell or filesystem layout specified. Use isolated virtual directories with immutable optional public snapshot files and built-in commands only. Reserve conservative token and configured maximum cost per attempt in UTC.
+
+## Stage 10
+Which actions, privileges and notification contents are safe across ROMs? Use fixed settings intents and generic reminders. Only the Unix owner can execute. Require a fresh matching confirmation for Wi-Fi, torch and key events. Use direct Android binaries under existing permissions, never request su. Doctor reports help/read probes separately from actual device verification. Limit undo to readable settings.
+Treat settings writes, media, screen, radios, clock intents and screenshots as confirmation-required. Use a fixed create-only private PNG in the daemon directory. No firmware transcripts were supplied, so host fixtures are illustrative and actual Android 11 recordings remain deferred.

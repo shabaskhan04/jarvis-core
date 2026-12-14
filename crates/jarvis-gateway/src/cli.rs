@@ -8,6 +8,10 @@ pub fn cli(args: &[&str]) -> Result<Command> {
     let post = |p: &str, v| Ok(("POST".into(), p.to_string(), v));
     match args {
         ["status" | "doctor" | "jobs" | "nodes"] => get(&format!("/v1/{}", args[0])),
+        ["device", rest @ ..] if !rest.is_empty() => post(
+            "/v1/chat",
+            json!({"text":format!("device {}",rest.join(" "))}),
+        ),
         ["chat", s] => post("/v1/chat", json!({"text":s})),
         ["say", s] => post("/v1/voice/say", json!({"text":s})),
         ["token", "new", "--scope", s] => post("/local/token", json!({"scope":s})),

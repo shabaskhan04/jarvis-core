@@ -153,6 +153,8 @@ fn sql<T>(r: rusqlite::Result<T>) -> Result<T> {
 pub struct Gateway {
     db: Store,
     state: Connection,
+    device: jarvis_android::Control,
+    platform: System,
     brain: Brain<Offline, System, Offline>,
     delay: i64,
 }
@@ -178,6 +180,8 @@ impl Gateway {
             db,
             state,
             brain,
+            device: Default::default(),
+            platform: system(),
             delay,
         })))
     }
@@ -437,6 +441,16 @@ impl Gateway {
                 if s.trim().to_lowercase().starts_with("vault") {
                     return Err(DENY);
                 }
+                if local {
+                    safe(s)?;
+                    if let Some(reply) =
+                        self.device
+                            .request(&self.platform, s, self.platform.elapsed_ms(), local)
+                    {
+                        safe(&reply)?;
+                        return Ok(json!({"reply":reply}));
+                    }
+                }
                 Ok(json!({"reply":self.talk(s,Channel::Api)?}))
             }
             ("GET", "/v1/status" | "/v1/doctor") => {
@@ -445,7 +459,7 @@ impl Gateway {
                         .state
                         .query_row("select alert from bot", [], |r| r.get(0)))?;
                 Ok(
-                    json!({"status":"ready","pin_alert":alert,"models":"offline","zone":zone().iana_name().unwrap_or("UTC"),"warning":"Digital recovery phrase copies are high-risk."}),
+                    json!({"android_probes":(local && path=="/v1/doctor").then(||jarvis_android::doctor(&self.platform)),"status":"ready","pin_alert":alert,"models":"offline","zone":zone().iana_name().unwrap_or("UTC"),"warning":"Digital recovery phrase copies are high-risk."}),
                 )
             }
             ("GET", "/v1/jobs") => list(Listing::Jobs),
