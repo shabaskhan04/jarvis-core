@@ -11,6 +11,9 @@ use std::{
 
 pub struct Secret<T>(T);
 impl<T> Secret<T> {
+    pub fn expose_mut(&mut self) -> &mut T {
+        &mut self.0
+    }
     pub fn new(value: T) -> Self {
         Self(value)
     }

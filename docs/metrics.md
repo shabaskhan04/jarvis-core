@@ -69,3 +69,6 @@ The Python MCP 2.3.0 reference run took 4.71 seconds wall time including startup
 
 ## Stage 11 host acceptance
 Docker memory limits configured at 256 MiB (A) and 512 MiB (B). Synthetic embedding fixture returned B for public, A for sensitive and A after killing B during inference. Container /proc/meminfo reflected host memory, so the limits do not establish phone admission thresholds. No device latency, throughput or thermal measurements.
+
+## Stage 12 host
+Local Supabase CLI 2.76.15, Docker, two authenticated users. Scratch drill recovered byte-identical export and exact random vault bytes. File deletion drill restored 131 messages and one searchable chunk across 133 total operations, spanning three incremental journal batches at a 64-row limit. All six application tables rejected cross-owner reads and inserts, and private object access was denied. Browser search module recovered the encrypted fixture under Node. These are host results. 32 MiB is the configured Argon2 memory parameter, not measured peak RSS. No mobile performance measurements.

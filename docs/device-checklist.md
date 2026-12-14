@@ -77,3 +77,8 @@
 - [ ] Pair two A10s over home Wi-Fi and a phone hotspot. Check manual reachability, clock validity, revocation, reconnect and local fallback after Wi-Fi loss or B death.
 - [ ] Verify battery and temperature paths and units, model presence and admission. Measure per-service latency and throughput locally and offloaded for chat, embed, STT, TTS and rerank.
 - [ ] Record simultaneous thermal behaviour, RSS and battery drain. Keep Tier 2 disabled until benchmark approval, then check exclusive loading and recovery.
+
+## Stage 12
+- Measure mobile upload throughput, retries and data use, including disconnection mid-batch. Measure battery, peak RSS, WAL growth and resume cost for a large first sync.
+- Confirm full sync runs on charging power only. Check battery status path and permissions and verify unknown status defers. Exercise process death, restart and clock skew in both directions against server scheduling and JWT expiry.
+- Verify private credential injection, actual local model port and re-embedding after change, TLS, Realtime notification and polling fallback, restore time and counts on a scratch device ID. Never wipe the owner's database for a drill.
