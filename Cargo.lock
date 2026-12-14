@@ -445,6 +445,7 @@ dependencies = [
  "jarvis-android",
  "jarvis-brain",
  "jarvis-core",
+ "jarvis-services",
  "jarvis-storage",
  "jarvis-voice",
  "jiff",
@@ -464,6 +465,7 @@ version = "0.1.0"
 dependencies = [
  "jarvis-core",
  "libc",
+ "rustls",
  "serde",
  "serde_json",
  "socket2",

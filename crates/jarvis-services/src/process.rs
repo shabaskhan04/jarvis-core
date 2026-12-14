@@ -1,6 +1,9 @@
 use super::*;
 use std::process::{Command, Stdio};
 pub trait ServiceProc: Sized + Proc + Clock + Fs {
+    fn exists(&self, path: &str) -> bool {
+        std::path::Path::new(path).is_file()
+    }
     fn launch(&self, s: &Spec) -> Result<Child, Failure> {
         let mut cmd = Command::new(&s.command);
         cmd.args(&s.args)

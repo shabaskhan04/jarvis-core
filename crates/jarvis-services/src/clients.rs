@@ -7,9 +7,9 @@ use std::{
 };
 
 const LIMIT: usize = 1024 * 1024;
-struct Deadline {
-    socket: Socket,
-    end: Instant,
+pub(crate) struct Deadline {
+    pub(crate) socket: Socket,
+    pub(crate) end: Instant,
 }
 impl Deadline {
     fn remaining(&self) -> io::Result<Duration> {

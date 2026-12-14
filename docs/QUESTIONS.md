@@ -55,3 +55,7 @@ Treat settings writes, media, screen, radios, clock intents and screenshots as c
 
 ## Stage 09
 Section 14 does not specify MCP versions, transport options or confirmation UI. Use stateless Streamable HTTP JSON responses (no SSE subscription), synchronous atomic calls with best-effort cancellation, and bearer authentication even over stdio. Use the offline pack only for emergency_lookup. Require an explicit local owner confirmation for each non-read external call unless pre-approved. Cloud agents cannot supply confirmation. Default to disabled and offline. Never hand vault_get to the model bridge.
+
+## Stage 11
+- How to bootstrap trust? Use manual addresses and owner-verified SHA-256 fingerprints of exchanged self-signed DER certificates, plus a single-use random code valid for five minutes. Removal is local on each node.
+- What may travel? Only explicitly public inference on opted-in services. Unknown health on B blocks offload. Tier 2 requires a separately configured benchmark-approved model and explicit hard offline routing. No backup promotion before Stage 12.

@@ -1,4 +1,5 @@
 pub mod clients;
+pub mod cluster;
 mod governor;
 mod process;
 pub use governor::{threads, ResourceGovernor};
@@ -26,13 +27,15 @@ impl std::fmt::Display for Failure {
         })
     }
 }
-#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Deserialize)]
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, serde::Serialize, Debug, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Role {
     Chat,
     Embed,
     Stt,
     Tts,
+    Rerank,
+    Tier2,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -55,6 +58,9 @@ pub struct Spec {
     affinity: u64,
     #[serde(default)]
     pub offload: bool,
+    #[serde(default)]
+    benchmark_passed: bool,
+    model_file: Option<String>,
 }
 impl Spec {
     fn valid(&self) -> bool {
@@ -337,7 +343,14 @@ impl<P: ServiceProc + ModelNet> ServiceManager<P> {
         {
             return;
         }
-        for r in [Role::Chat, Role::Embed, Role::Stt, Role::Tts] {
+        for r in [
+            Role::Chat,
+            Role::Embed,
+            Role::Stt,
+            Role::Tts,
+            Role::Rerank,
+            Role::Tier2,
+        ] {
             let Some(s) = self.services.get(&r) else {
                 continue;
             };
