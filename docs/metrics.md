@@ -75,3 +75,6 @@ Local Supabase CLI 2.76.15, Docker, two authenticated users. Scratch drill recov
 
 ## Stage 13
 Local Next production build with Chromium and local Supabase, 2026-12-14. Lighthouse sign-in page performance 99/100, accessibility 100/100. Playwright scenario 7.5 seconds including fake agent and PIN checks. This is a host measurement. Phone latency remains unmeasured.
+
+### Stage 15 — synthetic release CLI, 2026-12-14
+`bash ingestion/scale.sh` with fake384-v1 and short distinct paragraphs took 14.673 s to prepare 50,000 chunks and 5.412 s to import them locally. A separate 10,000-chunk import under ci/limits.sh (900 MiB, two CPUs, 64 MiB tmpfs) took 2.698 s including harness startup and peaked at 11,896 KiB process RSS. These are host measurements. Production embedding throughput, phone resources and owner-data quality remain unmeasured.

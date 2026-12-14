@@ -107,3 +107,7 @@ Next.js owner dashboard, RLS migration, authenticated encryption, production CSP
 
 Stage 12 devices, heartbeats and snapshots are readable. Other panels and edit requests depend on the new encrypted report and mailbox contract. Only a fake agent implements that contract so far. No production phone integration, hosted deployment, direct mode or automatic local vault provisioning. Keep API reveal denied. See QUESTIONS.md and device-checklist.md before connecting real data. No Stage 14 work.
 Production build and Playwright passed on local Supabase with two accounts, including pending and result, RLS, XSS and local PIN checks. Lighthouse scores are in metrics.md. Test account tokens expire, so use fresh fixtures for later runs.
+
+### Stage 15 — ingestion
+Implemented laptop adapters, normalization, threading, temporal resolution, deduplication, entity rules, private candidate review, resumable embedding and v1 bundle publication. Storage CLI verifies and merges chunks transactionally with existing FTS and oplog triggers. See docs/ingestion.md for commands. The acceptance fixtures, 50k local run, 10k constrained import and scripts/check.sh including canary passed. See docs/metrics.md for measurements.
+Keep private candidate data on the laptop. Approvals record owner decisions only. Use trusted transfer and matching local embedding profiles. No owner corpus was processed. Real embedding performance, Android import and own-data evaluation are pending in docs/device-checklist.md. Stage 16 untouched.

@@ -69,3 +69,6 @@ Section 14 does not specify MCP versions, transport options or confirmation UI. 
 
 ## Stage 13
 How should richer dashboard commands and views work with the status/snapshot-only worker and API reveal denied? Use a separate owner-scoped encrypted inbox and encrypted device report with a fake producer for acceptance. Edits are requests until the device republishes. Require an offline, separately provisioned encrypted vault file with per-label passphrase plus PIN protection. Never transmit its contents. Leave optional direct mode disabled.
+
+### Stage 15
+- No wire format, confidence policy or window thresholds specified. Use versioned SQLite with ordered SHA-256, explicit owner decisions in a separate private laptop database, no automatic fact or vault writes. Use 30 minutes or eight turns, next weekday strictly later, no guessed date without an anchor. Hash integrity assumes trusted owner transfer.
