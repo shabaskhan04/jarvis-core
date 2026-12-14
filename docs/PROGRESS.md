@@ -1,6 +1,7 @@
 # PROGRESS
 
 ## Current state
+Stage 12 host checks passed. See the Stage 12 handoff and docs/stage-12.md.
 Stage 11 host acceptance passed. See the Stage 11 handoff and docs/stage-11.md.
 Stage 10 host implementation added. Firmware recordings and phone checks pending. Stage 08 implemented on host. See the Stage 08 handoff below. Parallel Stage 14 host smoke passed with failed model quality gates. See both handoffs below. Phone checks remain open.
 
@@ -94,3 +95,8 @@ Final host scripts/check.sh passed with loopback access, including lint, tests, 
 Manual address pairing with single-use code and mutual certificate pins, local revocation, per-request heartbeat, placement and local retry implemented in jarvis-services. Use the opt-in Cluster adapter or primary daemon pipe. Existing standalone callers remain local. B has no user database. Only explicitly transferable inference may leave A. Tier 2 requires benchmark approval and hard offline chat. No promotion or Stage 12 work.
 
 scripts/check.sh passed including canary. ci/cluster.sh passed with two containers, synthetic embeddings, unpaired, wrong and expired certificate rejection, replay rejection, sensitive locality and mid-call B death. Real model performance, device health probes and two-phone testing remain open. See docs/stage-11.md and device-checklist.md.
+
+## Stage 12 handoff
+Implemented owner-scoped Supabase migration and Storage, gateway CLI, resumable encrypted checkpoints, recovery drill, mailbox polling with bounded Realtime wake-up, client-side chunk search and an optional selected pgvector mirror. scripts/check.sh passed including canary and licenses. Local Docker acceptance passed after restarting the scratch Kong proxy following a reset. CI has a separate backup workflow. See stage-12.md for exact commands, assumptions and retention.
+
+The ID-only journal is checked against authenticated final row images. The encryption opt-out applies only to selected search data. Only status and snapshot commands are enabled. A scheduler must invoke sync and supply a current user JWT. No automatic token renewal, remote history pruning, continuous subscription or multiwriter merge. Browser logic tested under Node, interactive UI and real device measurements outstanding. See QUESTIONS.md and device-checklist.md. Stage 13 has not started.

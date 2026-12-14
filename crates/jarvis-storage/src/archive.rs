@@ -18,7 +18,7 @@ const TABLES: &[&str] = &[
 ];
 pub const MAX_ARCHIVE: usize = 16 * 1024 * 1024;
 
-fn encode(v: ValueRef) -> Result<Json> {
+pub(super) fn encode(v: ValueRef) -> Result<Json> {
     Ok(match v {
         ValueRef::Null => Json::Null,
         ValueRef::Integer(i) => i.into(),
@@ -27,7 +27,7 @@ fn encode(v: ValueRef) -> Result<Json> {
         ValueRef::Blob(b) => serde_json::json!(b),
     })
 }
-fn decode(v: &Json) -> Result<Value> {
+pub(super) fn decode(v: &Json) -> Result<Value> {
     Ok(match v {
         Json::Null => Value::Null,
         Json::String(t) => Value::Text(t.clone()),

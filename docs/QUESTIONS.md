@@ -59,3 +59,10 @@ Section 14 does not specify MCP versions, transport options or confirmation UI. 
 ## Stage 11
 - How to bootstrap trust? Use manual addresses and owner-verified SHA-256 fingerprints of exchanged self-signed DER certificates, plus a single-use random code valid for five minutes. Removal is local on each node.
 - What may travel? Only explicitly public inference on opted-in services. Unknown health on B blocks offload. Tier 2 requires a separately configured benchmark-approved model and explicit hard offline routing. No backup promotion before Stage 12.
+
+## Stage 12
+- How to replay ID-only triggers and include untracked tables? Use consistent logical checkpoints with encrypted content-addressed blocks. Incremental commits reference unchanged blocks and authenticate the oplog range. Publish the checkpoint last. Only one primary per device ID.
+- Does opting out permit plaintext vault backup? Never. Limit plaintext to explicitly selected public search data, guarded against vault matches. Keep recovery material and command signing separate.
+- The brief lists sample remote commands without owner confirmation or result-disclosure rules. Only status and snapshot requests are enabled. No arbitrary text, vault, tool, or side-effect command is executed.
+- The crypto algorithms are unavailable in standard WebCrypto. Use pinned local Noble modules for browser interoperability. No remote scripts.
+- The CLI is invoked explicitly or by an owner scheduler. Weekly eligibility uses server time on sync. No background network connection when sync is off.
