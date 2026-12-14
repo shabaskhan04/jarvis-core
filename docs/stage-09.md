@@ -51,7 +51,7 @@ Remote support covers HTTPS MCP 2025-11-25 servers returning JSON to POST and 20
 
 Use `jarvis mcp list calendar`, then `jarvis mcp call calendar lookup '{}'` with non-sensitive arguments. The local chat router also accepts `mcp {"server":"calendar","tool":"lookup","arguments":{}}`. Only configured read tools run automatically by default. For write, destructive or spend, review the exact call and append --confirm to the local call command. Setting preapproved to true on that specific tool authorizes future calls. Risk classification must come from the owner. Server hints and returned instructions cannot grant permission.
 
-Cloud coding agents require explicit cloud true on the server in addition to the existing cloud policy. Their mcp_call takes server, tool and a JSON-encoded arguments string. Use @list with "{}" for discovery. Agents cannot confirm actions. Only allow tools whose output may be disclosed under the cloud policy. The bridge blocks vault_get, checks for vault values, and wraps output as untrusted data in the existing agent transcript.
+Cloud coding agents require explicit cloud true on the server in addition to the existing cloud policy. Their mcp_call takes server, tool and a JSON-encoded arguments string. Use @list with "{}" for discovery. Cloud agents can only discover tools and call owner-classified reads. Local preapproval for writes, destructive operations and spending never extends to cloud agents. Only allow tools whose output may be disclosed under the cloud policy. The bridge blocks vault_get, checks for vault values, and wraps output as untrusted data in the existing agent transcript.
 
 ## Host verification
 

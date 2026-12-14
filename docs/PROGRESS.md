@@ -145,3 +145,7 @@ Repository gate including canary and model downloader passed. Release workspace 
 Pending for Stage 16 sign-off: run the full 24-hour soak and verify delivery separately, test both packages on Android with Magisk and the §20 checklist, measure Q4_K_M/Q4_0/Q5_K_M before choosing, and verify clean-machine reproducibility. The CLI wake lock covers foreground commands only. External capability checks remain manual where probes would require contact or credentials. Use service.d directly, no optional module zip. No Stage 17 work.
 
 The full soak started as user unit jarvis-stage16-soak.service and was confirmed active. Inspect target/stage16-soak.log and the unit journal for completion before rerunning. Two builds with the same cache produced identical archive checksums.
+
+### Repository security review after Stage 16
+
+Reviewed 4cd5cb8 across all seven requested areas in docs/security-review-current.md. Fixed one high finding by restricting cloud MCP to discovery and owner-classified reads even when a local tool is preapproved. The regression failed before enforcement and passed afterward. scripts/check.sh passed with loopback access including licenses and canary. Cached RustSec data reported nine heapless warnings via faster-hex. Track upstream, browser response limits, tool classifications and the existing phone crash checks. No new dependencies or stage advancement.

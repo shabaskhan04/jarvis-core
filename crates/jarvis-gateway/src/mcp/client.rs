@@ -16,8 +16,14 @@ impl<F: FnMut(Value) -> Result<Value>> Wire for F {
     }
 }
 
-fn authorize(cfg: &Value, tool: &str, online: bool, confirmed: bool) -> Result<()> {
-    if cfg["enabled"] != true || tool == "vault_get" {
+fn authorize(
+    cfg: &Value,
+    tool: &str,
+    online: bool,
+    confirmed: bool,
+    cloud_agent: bool,
+) -> Result<()> {
+    if cfg["enabled"] != true || tool == "vault_get" || (cloud_agent && cfg["cloud"] != true) {
         return Err(DENY);
     }
     if cfg.get("url").is_some() && !online {
@@ -27,6 +33,8 @@ fn authorize(cfg: &Value, tool: &str, online: bool, confirmed: bool) -> Result<(
     match policy["risk"].as_str() {
         _ if tool == "@list" => Ok(()),
         Some("read") => Ok(()),
+        // Tool replies can influence later model calls. Only local callers inherit approval.
+        _ if cloud_agent => Err(DENY),
         Some("write" | "destructive" | "spend") if confirmed || policy["preapproved"] == true => {
             Ok(())
         }
@@ -268,10 +276,7 @@ pub(crate) fn invoke(
     ))?;
     let id = state.last_insert_rowid();
     let result = (|| {
-        authorize(cfg, tool, true, confirmed)?;
-        if cloud_agent && cfg["cloud"] != true {
-            return Err(DENY);
-        }
+        authorize(cfg, tool, true, confirmed, cloud_agent)?;
         safe(db, cfg)?;
         let key = Secret::new(match cfg.get("auth_env") {
             Some(_) => std::env::var(field(cfg, "auth_env")?).map_err(|_| DENY)?,
@@ -290,7 +295,7 @@ pub(crate) fn invoke(
                     .as_str()
                     .is_some_and(|probe| cloud::Reachability::check(&cloud::Https, probe))
             };
-            authorize(cfg, tool, reachable, confirmed)?;
+            authorize(cfg, tool, reachable, confirmed, cloud_agent)?;
             exchange(
                 &mut Remote {
                     url,
@@ -330,6 +335,16 @@ impl Gateway {
 mod tests {
     use super::*;
     #[test]
+    fn cloud_cannot_use_local_preapproval() {
+        for risk in ["write", "destructive", "spend"] {
+            let cfg = json!({"enabled":true,"cloud":true,"tools":{"task":{"risk":risk,"preapproved":true},"lookup":{"risk":"read"}}});
+            assert!(authorize(&cfg, "task", true, false, false).is_ok());
+            assert!(authorize(&cfg, "lookup", true, false, true).is_ok());
+            assert!(authorize(&cfg, "@list", true, false, true).is_ok());
+            assert_eq!(authorize(&cfg, "task", true, false, true), Err(DENY));
+        }
+    }
+    #[test]
     fn mcp_injection_and_permissions() {
         let g = Gateway::open(":memory:", ":memory:", 60).unwrap();
         let g = g.lock().unwrap();
@@ -349,7 +364,8 @@ mod tests {
         };
         let run = |cfg: &Value, tool: &str, online: bool, confirm: bool, f: &mut dyn Wire| {
             let args = json!({});
-            authorize(cfg, tool, online, confirm).and_then(|_| exchange(f, &g.db, cfg, tool, &args))
+            authorize(cfg, tool, online, confirm, false)
+                .and_then(|_| exchange(f, &g.db, cfg, tool, &args))
         };
         assert!(run(&config, "read", true, false, &mut fake).unwrap()["untrusted"].is_array());
         assert!(run(&config, "erase", true, false, &mut fake).is_err());
