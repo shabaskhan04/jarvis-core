@@ -149,3 +149,7 @@ The full soak started as user unit jarvis-stage16-soak.service and was confirmed
 ### Repository security review after Stage 16
 
 Reviewed 4cd5cb8 across all seven requested areas in docs/security-review-current.md. Fixed one high finding by restricting cloud MCP to discovery and owner-classified reads even when a local tool is preapproved. The regression failed before enforcement and passed afterward. scripts/check.sh passed with loopback access including licenses and canary. Cached RustSec data reported nine heapless warnings via faster-hex. Track upstream, browser response limits, tool classifications and the existing phone crash checks. No new dependencies or stage advancement.
+
+### GitHub documentation — 2026-12-14
+
+Replaced the build-kit README and added [the connection and flow guide](how-it-works.md). Verified gateway status and doctor in a temporary private directory on Linux using an ephemeral loopback port. scripts/check.sh passed with loopback access, including the canary. The Stage 16 soak was active at review. Check its final result and the outstanding Android, delivery, quantisation and reproducibility checks before sign-off. No runtime changes.
