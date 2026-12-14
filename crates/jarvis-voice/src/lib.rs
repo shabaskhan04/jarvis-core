@@ -266,27 +266,37 @@ impl Stt for Local {
             60,
         )?;
         let json: serde_json::Value = serde_json::from_slice(&out).map_err(|_| Invalid)?;
-        let mut text = String::new();
-        let mut count = 0;
-        let mut score = 0.;
-        for seg in json["transcription"].as_array().ok_or(Invalid)? {
-            text.push_str(seg["text"].as_str().ok_or(Invalid)?);
-            for token in seg["tokens"].as_array().ok_or(Invalid)? {
-                if !token["text"].as_str().unwrap_or("").starts_with("[_") {
-                    score += token["p"].as_f64().unwrap_or_default();
-                    count += 1;
-                }
+        parse_transcript(&json)
+    }
+}
+
+fn parse_transcript(json: &serde_json::Value) -> Result<Transcript> {
+    let mut text = String::new();
+    let mut evidence = String::new();
+    let mut count = 0;
+    let mut score = 0.;
+    for seg in json["transcription"].as_array().ok_or(Invalid)? {
+        text.push_str(seg["text"].as_str().ok_or(Invalid)?);
+        for token in seg["tokens"].as_array().ok_or(Invalid)? {
+            let word = token["text"].as_str().ok_or(Invalid)?;
+            if !word.starts_with("[_") {
+                evidence.push_str(word);
+                score += token["p"]
+                    .as_f64()
+                    .filter(|p| (0.0..=1.0).contains(p))
+                    .ok_or(Invalid)?;
+                count += 1;
             }
         }
-        let s = text.trim().trim_end_matches(['.', '?', '!']);
-        if s.is_empty() || s.len() > 1024 {
-            return Err(Invalid);
-        }
-        Ok(Transcript {
-            text: Secret::new(s.to_owned()),
-            confident: count > 0 && score >= 0.8 * count as f64,
-        })
     }
+    let s = text.trim().trim_end_matches(['.', '?', '!']);
+    if s.is_empty() || s.len() > 1024 {
+        return Err(Invalid);
+    }
+    Ok(Transcript {
+        text: Secret::new(s.to_owned()),
+        confident: count > 0 && score >= 0.8 * count as f64 && evidence.trim() == text.trim(),
+    })
 }
 fn turn<S: Stt, T>(
     engine: &mut S,

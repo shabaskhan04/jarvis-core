@@ -81,6 +81,26 @@ async fn send((method, path, body): Command) -> Result<Secret<Vec<u8>>> {
         .map_err(|_| DOWN)?;
     Ok(Secret::new(bytes.to_vec()))
 }
+fn private_directory(owner: u32, current: u32, mode: u32) -> bool {
+    owner == current && mode & 0o077 == 0
+}
+
+fn protect_process() -> Result<()> {
+    let limit = libc::rlimit {
+        rlim_cur: 0,
+        rlim_max: 0,
+    };
+    // The kernel copies this initialized limit. Disable piped core dumps too.
+    unsafe {
+        if libc::prctl(libc::PR_SET_DUMPABLE, 0) != 0
+            || libc::setrlimit(libc::RLIMIT_CORE, &limit) != 0
+        {
+            return Err(DENY);
+        }
+    }
+    Ok(())
+}
+
 pub async fn run(args: &[&str]) -> Result<()> {
     use std::io::{IsTerminal, Read, Write};
     if args == ["schema", "export"] {
@@ -91,8 +111,10 @@ pub async fn run(args: &[&str]) -> Result<()> {
         println!("{}", schema());
         return Ok(());
     }
+    use std::os::unix::fs::MetadataExt;
+    protect_process()?;
     let meta = std::fs::metadata(".").map_err(|_| DOWN)?;
-    if meta.permissions().mode() & 0o077 != 0 {
+    if !private_directory(meta.uid(), unsafe { libc::geteuid() }, meta.mode()) {
         return Err(DENY);
     }
     if args == ["serve"] {
@@ -192,4 +214,40 @@ async fn block_sensitive(mut req: Request, next: axum::middleware::Next) -> Resp
         req.headers_mut().remove("authorization");
     }
     next.run(req).await
+}
+
+#[cfg(test)]
+mod security {
+    use super::*;
+
+    #[test]
+    fn require_private_owner() {
+        assert!(private_directory(12, 12, 0o700));
+        assert!(!private_directory(13, 12, 0o700));
+        assert!(!private_directory(12, 12, 0o750));
+    }
+
+    #[test]
+    fn disable_crash_dumps() {
+        // Run in isolation because the hard limit is irreversible.
+        if std::env::var_os("JARVIS_DUMP_TEST").is_none() {
+            assert!(std::process::Command::new(std::env::current_exe().unwrap())
+                .args(["--exact", "cli::security::disable_crash_dumps"])
+                .env("JARVIS_DUMP_TEST", "1")
+                .status()
+                .unwrap()
+                .success());
+            return;
+        }
+        protect_process().unwrap();
+        let mut limit = libc::rlimit {
+            rlim_cur: 1,
+            rlim_max: 1,
+        };
+        unsafe {
+            assert_eq!(libc::prctl(libc::PR_GET_DUMPABLE), 0);
+            assert_eq!(libc::getrlimit(libc::RLIMIT_CORE, &mut limit), 0);
+        }
+        assert_eq!(limit.rlim_max, 0);
+    }
 }

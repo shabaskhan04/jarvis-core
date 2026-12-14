@@ -51,3 +51,5 @@
 - [ ] Probe installed server flags, private model path, available storage and memory. Verify hashes against the trusted manifest and reject a corrupt copy.
 - [ ] On the same quantised base compare LoRA loaded, disabled and merged for tokens/s, peak RAM, thermal readings and throttling through repeated router plus reader turns. Stop on resource pressure and restore the previous profile.
 - [ ] Rerun held-out routing, argument and vault gates with device quantisation. Check per-request adapter scales and repeat for the merged candidate before choosing a profile.
+
+- Security review (2026-12-14). Verify the daemon and CLI run as the directory owner, support PR_SET_DUMPABLE and zero hard core limits, and refuse startup if protection fails. Use synthetic data to check Android tombstones and external speech processes for disclosure. Check local Whisper token spacing, confidence and confirmation with a mock vault label in a private environment.

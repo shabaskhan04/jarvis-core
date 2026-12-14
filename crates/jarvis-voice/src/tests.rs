@@ -144,3 +144,16 @@ fn unavailable_and_denied() {
         ));
     }
 }
+
+#[test]
+fn confirmation_requires_valid_token_evidence() {
+    let parse = |word: &str, p: f64| {
+        parse_transcript(&serde_json::json!({"transcription":[{
+            "text":" yes confirm", "tokens":[{"text":" yes","p":0.7},{"text":word,"p":p}]
+        }]}))
+    };
+    assert!(parse(" confirm", 0.95).unwrap().confident);
+    assert!(parse(" confirm", 1.2).is_err());
+    assert!(parse(" confirm", -0.1).is_err());
+    assert!(!parse(" deny", 0.99).unwrap().confident);
+}

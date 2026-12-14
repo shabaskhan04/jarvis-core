@@ -435,6 +435,7 @@ dependencies = [
  "jarvis-storage",
  "jarvis-voice",
  "jiff",
+ "libc",
  "rusqlite",
  "rustls",
  "serde_json",

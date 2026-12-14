@@ -37,8 +37,8 @@ def paraphrases():
         "Give seven different short polite English request prefixes like please or "
         "could you, including informal voice variants. One per line, letters and spaces only."}]}
     req = urllib.request.Request("https://api.openai.com/v1/chat/completions",
-        data=compact(payload).encode(), headers={"Content-Type": "application/json",
-        "Authorization": "Bearer " + os.environ["OPENAI_API_KEY"]})
+        data=compact(payload).encode(), headers={"Content-Type": "application/json"})
+    req.add_unredirected_header("Authorization", "Bearer " + os.environ["OPENAI_API_KEY"])
     with urllib.request.urlopen(req, timeout=30) as response:
         lines = json.loads(response.read(16384))["choices"][0]["message"]["content"].splitlines()
     stems = [""] + [s.strip().lower()+" " for s in lines] + STEMS[-2:]

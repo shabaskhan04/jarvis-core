@@ -4,6 +4,20 @@ from eval_model import score
 
 
 class Acceptance(unittest.TestCase):
+    def test_redirect_drops_key(self):
+        import urllib.request
+        from unittest.mock import patch
+        from gen_dataset import paraphrases
+        with patch.dict("os.environ", OPENAI_API_KEY="fixture"), patch(
+                "urllib.request.urlopen", side_effect=OSError) as send:
+            with self.assertRaises(OSError):
+                paraphrases()
+        req = send.call_args.args[0]
+        self.assertTrue(req.has_header("Authorization"))
+        redirected = urllib.request.HTTPRedirectHandler().redirect_request(
+            req, None, 302, "", {}, "https://other.invalid/")
+        self.assertFalse(redirected.has_header("Authorization"))
+
     def test_data(self):
         data = generate(contract())
         self.assertEqual([len(s) for s in data.values()], [18400, 2300, 2300])
