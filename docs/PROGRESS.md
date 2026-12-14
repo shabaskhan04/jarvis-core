@@ -1,6 +1,7 @@
 # PROGRESS
 
 ## Current state
+Stage 13 dashboard implemented. See the Stage 13 handoff and docs/stage-13.md.
 Stage 12 host checks passed. See the Stage 12 handoff and docs/stage-12.md.
 Stage 11 host acceptance passed. See the Stage 11 handoff and docs/stage-11.md.
 Stage 10 host implementation added. Firmware recordings and phone checks pending. Stage 08 implemented on host. See the Stage 08 handoff below. Parallel Stage 14 host smoke passed with failed model quality gates. See both handoffs below. Phone checks remain open.
@@ -100,3 +101,9 @@ scripts/check.sh passed including canary. ci/cluster.sh passed with two containe
 Implemented owner-scoped Supabase migration and Storage, gateway CLI, resumable encrypted checkpoints, recovery drill, mailbox polling with bounded Realtime wake-up, client-side chunk search and an optional selected pgvector mirror. scripts/check.sh passed including canary and licenses. Local Docker acceptance passed after restarting the scratch Kong proxy following a reset. CI has a separate backup workflow. See stage-12.md for exact commands, assumptions and retention.
 
 The ID-only journal is checked against authenticated final row images. The encryption opt-out applies only to selected search data. Only status and snapshot commands are enabled. A scheduler must invoke sync and supply a current user JWT. No automatic token renewal, remote history pruning, continuous subscription or multiwriter merge. Browser logic tested under Node, interactive UI and real device measurements outstanding. See QUESTIONS.md and device-checklist.md. Stage 13 has not started.
+
+## Stage 13 handoff
+Next.js owner dashboard, RLS migration, authenticated encryption, production CSP, Playwright fake agent, and Lighthouse checks added. scripts/check.sh passed including the vault canary. Run dashboard/verify.sh separately from inside dashboard with disposable local Supabase fixtures per docs/stage-13.md.
+
+Stage 12 devices, heartbeats and snapshots are readable. Other panels and edit requests depend on the new encrypted report and mailbox contract. Only a fake agent implements that contract so far. No production phone integration, hosted deployment, direct mode or automatic local vault provisioning. Keep API reveal denied. See QUESTIONS.md and device-checklist.md before connecting real data. No Stage 14 work.
+Production build and Playwright passed on local Supabase with two accounts, including pending and result, RLS, XSS and local PIN checks. Lighthouse scores are in metrics.md. Test account tokens expire, so use fresh fixtures for later runs.

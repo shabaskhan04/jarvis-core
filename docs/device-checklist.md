@@ -82,3 +82,7 @@
 - Measure mobile upload throughput, retries and data use, including disconnection mid-batch. Measure battery, peak RSS, WAL growth and resume cost for a large first sync.
 - Confirm full sync runs on charging power only. Check battery status path and permissions and verify unknown status defers. Exercise process death, restart and clock skew in both directions against server scheduling and JWT expiry.
 - Verify private credential injection, actual local model port and re-embedding after change, TLS, Realtime notification and polling fallback, restore time and counts on a scratch device ID. Never wipe the owner's database for a drill.
+
+## Stage 13
+- With an approved dashboard report producer and command consumer, measure online ask-to-result time including polling. Disconnect the A10, verify pending survives reload, reconnect and verify exactly one result. Check heartbeat staleness, report refresh, rejected stale edits and token expiry.
+- Verify mobile layout, keyboard navigation, Argon2 memory pressure and local vault hiding on background. Check phone logs and network capture for absence of vault data using synthetic fixtures only.
