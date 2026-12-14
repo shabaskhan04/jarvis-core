@@ -53,3 +53,9 @@
 - [ ] Rerun held-out routing, argument and vault gates with device quantisation. Check per-request adapter scales and repeat for the merged candidate before choosing a profile.
 
 - Security review (2026-12-14). Verify the daemon and CLI run as the directory owner, support PR_SET_DUMPABLE and zero hard core limits, and refuse startup if protection fails. Use synthetic data to check Android tombstones and external speech processes for disclosure. Check local Whisper token spacing, confidence and confirmation with a mock vault label in a private environment.
+
+## Stage 08
+- Verify TLS against the actual device clock and bundled webpki roots, including expired certificates and a wrong clock. Confirm no fallback to an insecure connection.
+- Exercise both configured targets on captive portals, airplane mode and Wi-Fi/mobile handoff. Verify 204 hysteresis and one offline queue drain.
+- Measure real API latency and timeout behavior over mobile data with explicit public test tasks and spend limits. Compare reservations with provider billing.
+- Verify Android notification command permissions, preview privacy, tag replacement and retry after process death. Check local result retrieval when notification posting is unavailable.

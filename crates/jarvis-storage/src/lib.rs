@@ -90,7 +90,12 @@ const TRACKED: &[&str] = &[
 fn migrate(c: &mut Connection) -> Result<()> {
     let tx = c.transaction_with_behavior(TransactionBehavior::Immediate)?;
     match tx.query_row("pragma user_version", [], |r| r.get::<_, i64>(0))? {
-        1 => return Ok(()),
+        2 => return Ok(()),
+        1 => {
+            tx.execute_batch(include_str!("002.sql"))?;
+            tx.commit()?;
+            return Ok(());
+        }
         0 => (),
         _ => return Err(Error::Invalid),
     }
@@ -132,7 +137,7 @@ fn migrate(c: &mut Connection) -> Result<()> {
             ))?;
         }
     }
-    tx.execute_batch("pragma user_version=1")?;
+    tx.execute_batch(include_str!("002.sql"))?;
     tx.commit()?;
     Ok(())
 }
@@ -415,6 +420,8 @@ impl Store {
 pub mod retrieval;
 
 mod brain;
+mod cloud;
+pub use cloud::CloudJob;
 pub mod scheduler;
 #[cfg(test)]
 mod stage03;
