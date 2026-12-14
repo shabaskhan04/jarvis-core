@@ -29,7 +29,7 @@ def tiny_base(path, rows, schema):
     model.save_pretrained(path)
 
 
-def train(data, out, task, base, tiny, hub=None):
+def train(data, out, task, base, tiny, hub=None, *, kaggle_mode=None):
     set_seed(14)
     schema = json.loads((data/"schema.json").read_text())
     rows = [json.loads(line) for line in (data/"train.jsonl").read_text().splitlines()]
@@ -79,12 +79,14 @@ def train(data, out, task, base, tiny, hub=None):
         (Path(base)/"pretrained").touch()
     model = get_peft_model(model, LoraConfig(r=16, lora_alpha=32,
         task_type="CAUSAL_LM", target_modules="all-linear"))
-    bf = not tiny and torch.cuda.is_available() and torch.cuda.is_bf16_supported()
+    bf = not kaggle_mode and not tiny and torch.cuda.is_available() and torch.cuda.is_bf16_supported()
+    smoke = kaggle_mode == "smoke"
     args = TrainingArguments(output_dir=str(out), use_cpu=tiny, bf16=bf,
         fp16=not tiny and torch.cuda.is_available() and not bf,
         per_device_train_batch_size=8 if tiny else 2,
         gradient_accumulation_steps=1 if tiny else 8, learning_rate=.003 if tiny else .0002,
-        num_train_epochs=3, max_steps=350 if tiny else -1, save_steps=100,
+        num_train_epochs=3, max_steps=350 if tiny else (20 if smoke else -1),
+        save_steps=10 if smoke else 100,
         save_total_limit=2, logging_steps=50, report_to="none", disable_tqdm=True,
         dataloader_pin_memory=not tiny, seed=14)
     trainer = Trainer(model=model, args=args, train_dataset=examples, data_collator=batch)

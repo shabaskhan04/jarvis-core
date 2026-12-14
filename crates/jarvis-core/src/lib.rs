@@ -74,6 +74,21 @@ pub struct System {
     pcm: PathBuf,
 }
 impl System {
+    pub fn protect_process() -> Result<(), Error> {
+        let limit = libc::rlimit {
+            rlim_cur: 0,
+            rlim_max: 0,
+        };
+        // The kernel copies this initialized limit. Disable piped core dumps too.
+        unsafe {
+            if libc::prctl(libc::PR_SET_DUMPABLE, 0) != 0
+                || libc::setrlimit(libc::RLIMIT_CORE, &limit) != 0
+            {
+                return Err(Error::Unavailable);
+            }
+        }
+        Ok(())
+    }
     pub fn new(pcm: PathBuf) -> Self {
         Self {
             start: Instant::now(),

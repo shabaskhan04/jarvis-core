@@ -49,3 +49,33 @@ The two-layer CPU fixture builds its tokenizer and learns its base only from tra
 ## Phone trial
 
 Only after qualification, use the probed private model directory on the phone. Transfer the version folder into a new subdirectory with the service stopped. From that directory verify `sha256sum -c SHA256SUMS` against the trusted copy, or pull the files back for laptop verification if the utility is unavailable. Reject mismatches and keep the previous profile intact. Check llama-server help for LoRA support and use the device-tested context, threads and loopback port. Add `-m base-q4.gguf --lora adapter.gguf` to the tested launch command. Check /lora-adapters locally. With multiple adapters repeat --lora and set per-request lora entries by returned id and scale. Compare against `-m merged-q4.gguf` without LoRA. Stop and revert to the previous profile if memory, thermal or quality checks fail. No Python runs on the phone.
+
+### Inspect synthetic coverage
+
+Run `python training/gen_dataset.py /tmp/jarvis-data --report` for task and tool totals, split-specific family counts and three random synthetic rows per family. The existing `template` field identifies the task and scenario family. Router domains, reader fields, butler intents and extractor scenarios are assigned to one split each. The full set has 500 examples per tool. Tiny mode is a smoke test with 460 rows.
+
+Extractor categories describe the scenario only. The output uses `date` for birthday, `text` for other values and literal `NOT_FOUND` for no fact. Evaluation counts a no-fact decision as one field. Extra keys exercise extraction offline. The runtime detector still limits which facts can be accepted. Vault examples use invented fixtures only.
+
+### Stage 14 unattended commands
+
+Run from the repository root. Keep the bundle's train_lora.py and gen_dataset.py identical to training/. Only the Kaggle CLI handles authentication. The controller requires a configured username and private datasets. It stages an allowlist of files, generates a private single-GPU notebook and disables the optional Hub cell. The default is a 20-step fp16 multi smoke run on the real base. A full run uses three epochs. Each submission consumes quota.
+
+```bash
+scripts/kaggle_train.sh --dry-run --smoke
+scripts/kaggle_train.sh --smoke
+scripts/kaggle_train.sh --full
+# For a saved checkpoint from an interrupted full run
+scripts/kaggle_train.sh --full --resume
+```
+
+Run one command at a time. Repeating the command while active.json exists reattaches to that version. A new invocation after timeout can monitor the same version again. After successful download a new invocation submits a new version. Resume downloads the most recent saved kernel output and attaches its multi checkpoints as a private jarvis-resume dataset. It needs compatible data hashes and a saved trainer state. An interrupted push with no confirmed version leaves a push-pending marker. Check the website before clearing it to avoid duplicate submissions. Progress is logged to ~/jarvis-runs/kaggle_train.log. Failed runs retain only a filtered tail of up to 40 lines.
+
+Activate the export environment from the setup above, set LLAMA_CPP to the matching source tree and use the downloaded multi directory printed by the controller.
+
+```bash
+export LLAMA_CPP="$work/llama"
+scripts/exam.sh --dry-run "$run"
+scripts/exam.sh "$run"
+```
+
+The exam requires 8 GiB free under home and exclusive use of port 18094. It runs two dev passes, including verification, and records exam.txt beside the downloaded files. Failures are ranked by severity then scored row position, grouped by task and expected router tool. Butler has no automatic correctness gate and is excluded. Raw requests and predictions are omitted. Verification uses the explicit dev argument to training/verify.sh. Its existing two-argument invocation still selects test. The exam never runs the test evaluation or installs models. The printed packaging command requires a separately authorized passing final test and an unused version.

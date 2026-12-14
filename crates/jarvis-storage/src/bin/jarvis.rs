@@ -6,6 +6,7 @@ use jarvis_storage::{Error, Result, Store, MAX_ARCHIVE};
 use std::io::{self, Read, Write};
 
 fn main() -> Result<()> {
+    System::protect_process().map_err(|_| Error::Unavailable)?;
     let args: Vec<_> = std::env::args().skip(1).take(1026).collect();
     if args.len() > 1025 {
         return Err(Error::TooLarge);

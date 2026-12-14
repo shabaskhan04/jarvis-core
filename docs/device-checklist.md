@@ -87,6 +87,8 @@
 - With an approved dashboard report producer and command consumer, measure online ask-to-result time including polling. Disconnect the A10, verify pending survives reload, reconnect and verify exactly one result. Check heartbeat staleness, report refresh, rejected stale edits and token expiry.
 - Verify mobile layout, keyboard navigation, Argon2 memory pressure and local vault hiding on background. Check phone logs and network capture for absence of vault data using synthetic fixtures only.
 
+- With synthetic data on LineageOS, verify gateway, backup/restore and storage CLI can disable dumps before database access. Check Android tombstones and logcat for synthetic values after a controlled crash.
+
 ### Stage 15
 - On the A10, measure elapsed time, peak RSS and disk/WAL growth for a 10k bundle with the production model. Re-import and check unchanged counts, search indexes and sync. Verify interruption recovery and free-space failure.
 - After private review, run the owner's 200-question own-data set with matching laptop/phone embedding settings. Check date filters, people/place matches, recall and secret exclusion. Record aggregate metrics only.
