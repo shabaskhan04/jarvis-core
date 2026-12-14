@@ -77,3 +77,7 @@ Added jarvis-android, bounded Android Proc execution, owner-only device commands
 The router suggests anchored actions only. Direct local requests alone can execute. Notifications use fixed text, screenshots are private and create-only, and no root escalation is attempted. Calls and SMS remain unavailable. The scheduler must select the adapter when running. Five host tests use representative responses. Real Android 11 recordings, permission checks, ROM-specific syntax and performance remain open in device-checklist.md. Do not infer capability from host tests or command help. Stage 11 untouched.
 
 Host scripts/check.sh passed with loopback access, including the secret canary and licenses. jarvis-core passed cargo check for both Android ARM targets. No device execution.
+
+## Repository security review · 2026-12-14
+
+[Evidence and residual risks](security-review-current.md) cover all seven audit areas. Fixed decoded cloud tool arguments entering follow-up prompts and Telegram polling with a token subsequently stored in the vault. Both host regressions failed before repair and passed afterward. scripts/check.sh passed including the canary and licenses. Separate cargo audit found no advisories affecting 136 locked dependencies. No dependency changes. Android crash and notification checks remain deferred. A vault overlap suspends Telegram polling including pending deletes.

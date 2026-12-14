@@ -252,3 +252,20 @@ fn masks() {
     assert!(m.restore(&masked).is_ok_and(|s| s == input));
     assert!(m.restore("[MASK_999]").is_err());
 }
+
+#[test]
+fn decoded_tool_secret_stops_before_followup() {
+    let db = Store::open(":memory:").unwrap();
+    db.put_item("test", &Secret::new(b"hidden\"value".to_vec()), 1)
+        .unwrap();
+    db.job("unique", "agent", "write hello", 1).unwrap();
+    db.set_cloud(true).unwrap();
+    let (mut http, t) = server(vec![(
+        200,
+        json!({"content":[{"type":"tool_use","name":"write_file","input":{"path":"hello","text":"hidden\"value"}}]}),
+    )]);
+    http.api = Api::Anthropic;
+    worker(http).tick(&db, &Time::default(), &online()).unwrap();
+    t.join().unwrap();
+    assert!(db.listing(jarvis_storage::Listing::Jobs).unwrap()[0].ends_with("failed"));
+}

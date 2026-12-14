@@ -165,6 +165,9 @@ impl Gateway {
     }
 }
 pub(super) trait BotApi {
+    fn token(&self) -> Option<&str> {
+        None
+    }
     fn download(&mut self, _path: &str) -> Option<Vec<u8>> {
         None
     }
@@ -178,6 +181,9 @@ struct Telegram {
     origin: String,
 }
 impl BotApi for Telegram {
+    fn token(&self) -> Option<&str> {
+        Some(self.token.expose())
+    }
     fn download(&mut self, path: &str) -> Option<Vec<u8>> {
         if !path.starts_with("voice/")
             || path.contains("..")
@@ -250,6 +256,11 @@ pub(super) fn step(g: &Shared, api: &mut impl BotApi, clock: &impl Clock) -> Res
     let ts = clock.unix_seconds().ok_or(DOWN)?;
     let (offset, wait, next) = {
         let gate = g.lock().map_err(|_| DOWN)?;
+        if let Some(token) = api.token() {
+            if store(gate.db.contains_secret(token))? {
+                return Err(DENY);
+            }
+        }
         let (offset, owner): (i64, Option<i64>) =
             sql(gate
                 .state
@@ -443,6 +454,12 @@ async fn bot_http() {
         let clock = jarvis_core::Fake::default();
         assert_eq!(step(&g, &mut api, &clock), Ok(0));
         assert_eq!(step(&g, &mut api, &clock), Ok(23));
+        g.lock()
+            .unwrap()
+            .db
+            .put_item("bot", &Secret::new(b"fixture".to_vec()), 1)
+            .unwrap();
+        assert_eq!(step(&g, &mut api, &clock), Err(DENY));
     })
     .await
     .unwrap();

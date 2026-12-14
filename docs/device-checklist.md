@@ -65,3 +65,5 @@
 - [ ] Exercise every row in stage-10.md under daemon credentials. Verify battery, free storage, package list, route, notification replacement, vibration, flashlight ID and syntax, music limits, adaptive brightness and both undos.
 - [ ] With owner present, test Wi-Fi, Bluetooth, airplane, hotspot and DND, then restore initial state. Verify screen, navigation and media keys, Settings intents, clock handlers, timer and alarm cancellation.
 - [ ] Capture a non-sensitive screen in a private directory. Check PNG, mode, refusal to overwrite, memory peak and cleanup. Measure command latency and timeout behavior. Confirm failed actions never leak output.
+
+- Security review 2026-12-14 — With synthetic data, check Android tombstones, helper crash output, logcat and notification history for plaintext. Verify the daemon's dump restrictions on device.

@@ -274,7 +274,16 @@ impl<P: Provider> Worker<P> {
                                 Ok(Reply::Answer(masks.restore(&s)?))
                             }
                             Reply::Tool(name, args)
-                                if job.agent && args.to_string().len() <= 3072 =>
+                                if job.agent
+                                    && args.to_string().len() <= 3072
+                                    && args.as_object().is_some_and(|fields| {
+                                        fields.iter().all(|(k, v)| {
+                                            !db.contains_secret(k).unwrap_or(true)
+                                                && v.as_str().is_some_and(|s| {
+                                                    !db.contains_secret(s).unwrap_or(true)
+                                                })
+                                        })
+                                    }) =>
                             {
                                 Ok(Reply::Tool(name, args))
                             }
