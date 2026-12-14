@@ -59,3 +59,9 @@
 - Exercise both configured targets on captive portals, airplane mode and Wi-Fi/mobile handoff. Verify 204 hysteresis and one offline queue drain.
 - Measure real API latency and timeout behavior over mobile data with explicit public test tasks and spend limits. Compare reservations with provider billing.
 - Verify Android notification command permissions, preview privacy, tag replacement and retry after process death. Check local result retrieval when notification posting is unavailable.
+
+## Stage 10
+- [ ] Record sanitized Android 11 settings brightness and cmd media_session responses, service help and denial formats on the actual ROM. Compare every doctor probe against permissions and actual results. Replace representative fixtures with reviewed captures.
+- [ ] Exercise every row in stage-10.md under daemon credentials. Verify battery, free storage, package list, route, notification replacement, vibration, flashlight ID and syntax, music limits, adaptive brightness and both undos.
+- [ ] With owner present, test Wi-Fi, Bluetooth, airplane, hotspot and DND, then restore initial state. Verify screen, navigation and media keys, Settings intents, clock handlers, timer and alarm cancellation.
+- [ ] Capture a non-sensitive screen in a private directory. Check PNG, mode, refusal to overwrite, memory peak and cleanup. Measure command latency and timeout behavior. Confirm failed actions never leak output.

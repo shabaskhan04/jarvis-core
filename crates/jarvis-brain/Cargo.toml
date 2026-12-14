@@ -5,6 +5,7 @@ edition="2021"
 publish=false
 
 [dependencies]
+jarvis-android={path="../jarvis-android"}
 jarvis-core={path="../jarvis-core"}
 jarvis-storage={path="../jarvis-storage"}
 serde={version="1",features=["derive"]}

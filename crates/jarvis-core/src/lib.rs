@@ -44,6 +44,9 @@ pub trait Clock {
     fn elapsed_ms(&self) -> u128;
 }
 pub trait Proc {
+    fn android(&self, _args: &[&str]) -> Result<String, Error> {
+        Err(Error::Unavailable)
+    }
     fn timezone(&self) -> Option<String> {
         None
     }
@@ -92,6 +95,98 @@ impl Clock for System {
     }
 }
 impl Proc for System {
+    fn android(&self, args: &[&str]) -> Result<String, Error> {
+        use std::os::fd::AsRawFd;
+        use std::os::unix::fs::OpenOptionsExt;
+        use std::process::{Command, Stdio};
+        let Some((&program, argv)) = args.split_first() else {
+            return Err(Error::Unavailable);
+        };
+        if !cfg!(target_os = "android")
+            || !matches!(
+                program,
+                "settings" | "cmd" | "input" | "am" | "svc" | "dumpsys" | "df" | "ip" | "screencap"
+            )
+        {
+            return Err(Error::Unavailable);
+        }
+        let capture = args == ["screencap", "-p"];
+        let mut child = Command::new(format!("/system/bin/{program}"))
+            .args(argv)
+            .env_clear()
+            .env("PATH", "/system/bin")
+            .env("ANDROID_ROOT", "/system")
+            .env("ANDROID_DATA", "/data")
+            .stdin(Stdio::null())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .map_err(|_| Error::Unavailable)?;
+        let start = self.elapsed_ms();
+        let result = (|| {
+            let mut stdout = child.stdout.take().ok_or(Error::Unavailable)?;
+            let mut stderr = child.stderr.take().ok_or(Error::Unavailable)?;
+            for fd in [stdout.as_raw_fd(), stderr.as_raw_fd()] {
+                // SAFETY: these are live, exclusively owned pipe read ends.
+                if unsafe { libc::fcntl(fd, libc::F_SETFL, libc::O_NONBLOCK) } < 0 {
+                    return Err(Error::Unavailable);
+                }
+            }
+            let mut bytes = Vec::new();
+            let limit = if capture { 8 * 1024 * 1024 } else { 32768 };
+            let mut buf = [0; 8192];
+            loop {
+                if self.elapsed_ms() - start >= 700 {
+                    return Err(Error::Unavailable);
+                }
+                match stderr.read(&mut buf) {
+                    Ok(0) => (),
+                    Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => (),
+                    _ => return Err(Error::Unavailable),
+                }
+                match stdout.read(&mut buf) {
+                    Ok(0) => {
+                        if let Some(status) = child.try_wait().map_err(|_| Error::Unavailable)? {
+                            if !status.success() || !matches!(stderr.read(&mut buf), Ok(0)) {
+                                return Err(Error::Unavailable);
+                            }
+                            break;
+                        }
+                    }
+                    Ok(n) => {
+                        if bytes.len() + n > limit {
+                            return Err(Error::TooLarge);
+                        }
+                        bytes.extend_from_slice(&buf[..n]);
+                        continue;
+                    }
+                    Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => (),
+                    _ => return Err(Error::Unavailable),
+                }
+                self.sleep_ms(5);
+            }
+            if capture {
+                if !bytes.starts_with(b"\x89PNG\r\n\x1a\n") {
+                    return Err(Error::Unavailable);
+                }
+                use std::io::Write;
+                let mut f = std::fs::OpenOptions::new()
+                    .write(true)
+                    .create_new(true)
+                    .mode(0o600)
+                    .open("jarvis-screen.png")
+                    .map_err(|_| Error::Unavailable)?;
+                f.write_all(&bytes).map_err(|_| Error::Unavailable)?;
+                return Ok(String::new());
+            }
+            String::from_utf8(bytes).map_err(|_| Error::Unavailable)
+        })();
+        if result.is_err() {
+            let _ = child.kill();
+            let _ = child.wait();
+        }
+        result
+    }
     #[cfg(target_os = "android")]
     fn timezone(&self) -> Option<String> {
         unsafe extern "C" {

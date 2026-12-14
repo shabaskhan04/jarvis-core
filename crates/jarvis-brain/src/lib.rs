@@ -203,6 +203,11 @@ impl<M: Model, C: Clock, E: Embedder> Brain<M, C, E> {
                 Tool::Device { action } if action == "status" && s == "show status" => {
                     return Ok(fixed("status"))
                 }
+                Tool::Device { action }
+                    if jarvis_android::valid_action(&action) && s == format!("please {action}") =>
+                {
+                    return Ok(Reply::Text(format!("Run jarvis device {action} locally.")))
+                }
                 Tool::Clarify {} => return Ok(fixed("clarify")),
                 Tool::Chat {} => return self.chat(s, Some(c.now)),
                 Tool::Abstain {} => return self.queue(s, c.now),

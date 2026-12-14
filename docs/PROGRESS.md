@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Current state
-Stage 08 implemented on host. See the Stage 08 handoff below. Parallel Stage 14 host smoke passed with failed model quality gates. See both handoffs below. Phone checks remain open.
+Stage 10 host implementation added. Firmware recordings and phone checks pending. Stage 08 implemented on host. See the Stage 08 handoff below. Parallel Stage 14 host smoke passed with failed model quality gates. See both handoffs below. Phone checks remain open.
 
 ## Done
 - Rust workspace, CI, license gate, Secret redaction and platform adapters with fakes.
@@ -70,3 +70,10 @@ Implemented the gateway cloud worker, two HTTPS provider formats, multi-target h
 Cloud starts disabled. Configure one provider and two HTTPS 204 targets as described in stage-08.md. Use one dispatcher per database. Ask mode requires an explicit job approval. Only rate-limit rejections retry automatically. Interrupted or ambiguous requests are surfaced as unknown. Completion and one notification are atomic in SQLite. A stable Android tag handles replay after a lost acknowledgement. Workspaces are ephemeral with optional read-only snapshots. See QUESTIONS.md for decisions.
 
 Ten focused host tests and scripts/check.sh passed, including the canary scan. Live provider billing, device TLS, captive portals, mobile latency and Android tag replacement are unverified. See device-checklist.md and metrics.md. Keep the vault boundary and default-off controls intact. Stage 09 untouched.
+
+## Stage 10 · Android control
+Added jarvis-android, bounded Android Proc execution, owner-only device commands and common phrases, risk checks, dry runs, single-use confirmation, volume and brightness undo, local doctor probes and a scheduler notification adapter. The existing libc workspace dependency supplies nonblocking pipe flags without a new runtime. See stage-10.md for commands and limits.
+
+The router suggests anchored actions only. Direct local requests alone can execute. Notifications use fixed text, screenshots are private and create-only, and no root escalation is attempted. Calls and SMS remain unavailable. The scheduler must select the adapter when running. Five host tests use representative responses. Real Android 11 recordings, permission checks, ROM-specific syntax and performance remain open in device-checklist.md. Do not infer capability from host tests or command help. Stage 11 untouched.
+
+Host scripts/check.sh passed with loopback access, including the secret canary and licenses. jarvis-core passed cargo check for both Android ARM targets. No device execution.
