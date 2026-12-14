@@ -72,3 +72,6 @@ Docker memory limits configured at 256 MiB (A) and 512 MiB (B). Synthetic embedd
 
 ## Stage 12 host
 Local Supabase CLI 2.76.15, Docker, two authenticated users. Scratch drill recovered byte-identical export and exact random vault bytes. File deletion drill restored 131 messages and one searchable chunk across 133 total operations, spanning three incremental journal batches at a 64-row limit. All six application tables rejected cross-owner reads and inserts, and private object access was denied. Browser search module recovered the encrypted fixture under Node. These are host results. 32 MiB is the configured Argon2 memory parameter, not measured peak RSS. No mobile performance measurements.
+
+## Stage 13
+Local Next production build with Chromium and local Supabase, 2026-12-14. Lighthouse sign-in page performance 99/100, accessibility 100/100. Playwright scenario 7.5 seconds including fake agent and PIN checks. This is a host measurement. Phone latency remains unmeasured.

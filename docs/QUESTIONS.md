@@ -66,3 +66,6 @@ Section 14 does not specify MCP versions, transport options or confirmation UI. 
 - The brief lists sample remote commands without owner confirmation or result-disclosure rules. Only status and snapshot requests are enabled. No arbitrary text, vault, tool, or side-effect command is executed.
 - The crypto algorithms are unavailable in standard WebCrypto. Use pinned local Noble modules for browser interoperability. No remote scripts.
 - The CLI is invoked explicitly or by an owner scheduler. Weekly eligibility uses server time on sync. No background network connection when sync is off.
+
+## Stage 13
+How should richer dashboard commands and views work with the status/snapshot-only worker and API reveal denied? Use a separate owner-scoped encrypted inbox and encrypted device report with a fake producer for acceptance. Edits are requests until the device republishes. Require an offline, separately provisioned encrypted vault file with per-label passphrase plus PIN protection. Never transmit its contents. Leave optional direct mode disabled.
