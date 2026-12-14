@@ -66,3 +66,6 @@ Five fake-shell tests passed in 0.00 s as rounded by the Rust test harness. This
 
 ## Stage 09 host
 The Python MCP 2.3.0 reference run took 4.71 seconds wall time including startup and fixtures. Both transports returned 12 tools over two pages of six. The test exercised all 12, including denied reveal and missing emergency data, and read recent memory. No device RSS measurement yet.
+
+## Stage 11 host acceptance
+Docker memory limits configured at 256 MiB (A) and 512 MiB (B). Synthetic embedding fixture returned B for public, A for sensitive and A after killing B during inference. Container /proc/meminfo reflected host memory, so the limits do not establish phone admission thresholds. No device latency, throughput or thermal measurements.

@@ -6,7 +6,7 @@ fn memory(p: &mut Fake, kb: u64) {
         format!("MemAvailable: {kb} kB\nSwapFree: 0 kB\n").into_bytes(),
     );
 }
-fn manager() -> ServiceManager<Fake> {
+pub(super) fn manager() -> ServiceManager<Fake> {
     let mut p = Fake {
         online: true,
         ..Default::default()

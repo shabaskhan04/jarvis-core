@@ -5,6 +5,7 @@ edition="2021"
 publish=false
 
 [dependencies]
+jarvis-services={path="../jarvis-services"}
 jarvis-android={path="../jarvis-android"}
 jarvis-voice={path="../jarvis-voice"}
 jarvis-core={path="../jarvis-core"}

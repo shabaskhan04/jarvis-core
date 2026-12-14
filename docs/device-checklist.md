@@ -72,3 +72,8 @@
 - [ ] On the A10 verify private socket, token revocation, denied HTTP reveal and local confirmation with disposable fixtures. Connect two MCP clients concurrently and measure baseline, connected and peak daemon plus adapter RSS during pagination and calls. Record in metrics.md.
 - [ ] Test a trusted native ABI-compatible stdio server, including timeout, cleanup and oversized replies. No Node or Python on the phone.
 - [ ] Verify the configured HTTPS JSON MCP server and separate connectivity probe, including airplane mode refusal without contacting MCP, recovery, auth and confirmation. Record tested server revisions and RSS. See stage-09.md for the supported subset.
+
+## Stage 11
+- [ ] Pair two A10s over home Wi-Fi and a phone hotspot. Check manual reachability, clock validity, revocation, reconnect and local fallback after Wi-Fi loss or B death.
+- [ ] Verify battery and temperature paths and units, model presence and admission. Measure per-service latency and throughput locally and offloaded for chat, embed, STT, TTS and rerank.
+- [ ] Record simultaneous thermal behaviour, RSS and battery drain. Keep Tier 2 disabled until benchmark approval, then check exclusive loading and recovery.

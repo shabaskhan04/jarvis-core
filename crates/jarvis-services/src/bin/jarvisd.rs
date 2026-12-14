@@ -4,6 +4,15 @@ use jarvis_services::{Failure, Hint, ServiceManager, ServiceProc};
 fn run() -> Result<(), Failure> {
     let platform = System::new(Default::default());
     let mut args = std::env::args_os().skip(1);
+    if std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new("cluster")) {
+        let mut args = std::env::args().skip(2);
+        let mode = args.next().ok_or(Failure::Invalid)?;
+        let addr = args
+            .next()
+            .and_then(|v| v.parse().ok())
+            .ok_or(Failure::Invalid)?;
+        return jarvis_services::cluster::daemon(&mode, addr).map_err(|_| Failure::Unavailable);
+    }
     let config = args.next().ok_or(Failure::Invalid)?;
     let path = args.next().ok_or(Failure::Invalid)?;
     let bytes = platform

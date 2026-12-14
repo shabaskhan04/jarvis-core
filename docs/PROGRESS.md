@@ -1,6 +1,7 @@
 # PROGRESS
 
 ## Current state
+Stage 11 host acceptance passed. See the Stage 11 handoff and docs/stage-11.md.
 Stage 10 host implementation added. Firmware recordings and phone checks pending. Stage 08 implemented on host. See the Stage 08 handoff below. Parallel Stage 14 host smoke passed with failed model quality gates. See both handoffs below. Phone checks remain open.
 
 ## Done
@@ -88,3 +89,8 @@ Implemented the authenticated stdio and Streamable HTTP server, 12 tools, recent
 Host MCP scope, malicious-output and offline tests passed. Python MCP SDK 2.3.0 exercised both transports and a laptop subprocess fixture. Live third-party HTTPS interoperability, native phone execution and two-client RSS remain unmeasured. Next session should read stage-09.md and device-checklist.md. Existing later-stage work was left in place. No Stage 10 work in this session.
 
 Final host scripts/check.sh passed with loopback access, including lint, tests, licenses and canary scan.
+
+## Stage 11 handoff
+Manual address pairing with single-use code and mutual certificate pins, local revocation, per-request heartbeat, placement and local retry implemented in jarvis-services. Use the opt-in Cluster adapter or primary daemon pipe. Existing standalone callers remain local. B has no user database. Only explicitly transferable inference may leave A. Tier 2 requires benchmark approval and hard offline chat. No promotion or Stage 12 work.
+
+scripts/check.sh passed including canary. ci/cluster.sh passed with two containers, synthetic embeddings, unpaired, wrong and expired certificate rejection, replay rejection, sensitive locality and mid-call B death. Real model performance, device health probes and two-phone testing remain open. See docs/stage-11.md and device-checklist.md.
