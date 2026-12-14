@@ -107,3 +107,30 @@ Next.js owner dashboard, RLS migration, authenticated encryption, production CSP
 
 Stage 12 devices, heartbeats and snapshots are readable. Other panels and edit requests depend on the new encrypted report and mailbox contract. Only a fake agent implements that contract so far. No production phone integration, hosted deployment, direct mode or automatic local vault provisioning. Keep API reveal denied. See QUESTIONS.md and device-checklist.md before connecting real data. No Stage 14 work.
 Production build and Playwright passed on local Supabase with two accounts, including pending and result, RLS, XSS and local PIN checks. Lighthouse scores are in metrics.md. Test account tokens expire, so use fresh fixtures for later runs.
+
+## Repository security audit through Stage 14
+Reviewed 52363a5 across all seven requested areas in docs/security-review-current.md. Fixed high-risk crash dump exposure in backup/restore and storage CLI using shared fail-closed controls. Restore regression failed before and passed after. scripts/check.sh passed including canary with loopback access. npm audit clean. RustSec flagged nine transitive heapless warnings via faster-hex. Track upstream, review MCP preapprovals and dashboard response bounds, and verify Android crash collection per device checklist. No stage advanced.
+
+### Stage 14 synthetic coverage follow-up
+
+Expanded the generator to 100 split-disjoint families across four tasks, added --report and covered all 12 routes equally. Reader missing rate is 30%. Extractor no-fact evaluation now handles NOT_FOUND. Categories stay in family metadata as described in QUESTIONS.md. Rust schemas and runtime admission are unchanged. Full report, training unit tests and scripts/check.sh including the canary passed. Regenerate data before retraining. No adapter training or device measurements in this change.
+
+### Stage 14 dataset quality fixes
+
+Router now combines 30 constructions per tool with standalone fragments across ten domains. Reader values are shuffled before assigning names. The smallest Wi-Fi value was correct on 101 of 280 answerable pages in the generated bundle. Each split contains 150 birthday dates, with correction and document scenarios held out for dev and test. Five training tests passed. Updated the local bundle and checker, which now counts literal NOT_FOUND separately. Validated all 23,000 installed rows. No retraining or runtime changes.
+
+### Stage 14 unattended Kaggle and dev exam
+
+Added scripts/kaggle_train.sh and scripts/exam.sh, offline workflow tests, fp16 smoke/full trainer options, dev-only verification and a ranked dev report. The controller saves the active version for retries and stages only allowlisted bundle files. Synced the local bundle trainer. The exam prints a conditional packaging command only after both dev passes meet all four gates. Final test authorization remains separate. See docs/training-runbook.md and QUESTIONS.md.
+
+Verified the local bundle including checkdata, both dry runs, 19 training tests with offline CLI/server doubles, ShellCheck and scripts/check.sh including the canary. No Kaggle submission, real model exam, test evaluation, packaging or device work. Real Kaggle permissions, mount layout, quota, checkpoint recovery and training performance remain unmeasured.
+
+Stage 14 first upload — Kaggle returned 403 on missing dataset metadata. The controller now checks the authenticated owner search and permits private creation only on an explicit empty result. Read-only preflight passed and all 21 training tests passed. No upload or job submitted.
+
+Stage 14 dataset versioning — Confirmed private status through read-only CLI metadata under info.isPrivate. Accept nested or flat explicit true, reject conflicting flags. All 16 workflow tests passed. The current Stage 15 SQLite changes blocked two schema tests, so all 21 tests and bundle verification were also run successfully against isolated committed Rust sources. No upload or GPU submission.
+
+Recheck — The concurrent Rust build issue cleared. All 21 tests and the full bundle preflight now pass in the current checkout.
+
+### Stage 15 — ingestion
+Implemented laptop adapters, normalization, threading, temporal resolution, deduplication, entity rules, private candidate review, resumable embedding and v1 bundle publication. Storage CLI verifies and merges chunks transactionally with existing FTS and oplog triggers. See docs/ingestion.md for commands. The acceptance fixtures, 50k local run, 10k constrained import and scripts/check.sh including canary passed. See docs/metrics.md for measurements.
+Keep private candidate data on the laptop. Approvals record owner decisions only. Use trusted transfer and matching local embedding profiles. No owner corpus was processed. Real embedding performance, Android import and own-data evaluation are pending in docs/device-checklist.md. Stage 16 untouched.

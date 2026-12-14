@@ -106,22 +106,6 @@ fn private_directory(owner: u32, current: u32, mode: u32) -> bool {
     owner == current && mode & 0o077 == 0
 }
 
-fn protect_process() -> Result<()> {
-    let limit = libc::rlimit {
-        rlim_cur: 0,
-        rlim_max: 0,
-    };
-    // The kernel copies this initialized limit. Disable piped core dumps too.
-    unsafe {
-        if libc::prctl(libc::PR_SET_DUMPABLE, 0) != 0
-            || libc::setrlimit(libc::RLIMIT_CORE, &limit) != 0
-        {
-            return Err(DENY);
-        }
-    }
-    Ok(())
-}
-
 pub async fn run(args: &[&str]) -> Result<()> {
     use std::io::{IsTerminal, Read, Write};
     if args == ["schema", "export"] {
@@ -133,7 +117,7 @@ pub async fn run(args: &[&str]) -> Result<()> {
         return Ok(());
     }
     use std::os::unix::fs::MetadataExt;
-    protect_process()?;
+    System::protect_process().map_err(|_| DENY)?;
     let meta = std::fs::metadata(".").map_err(|_| DOWN)?;
     if !private_directory(meta.uid(), unsafe { libc::geteuid() }, meta.mode()) {
         return Err(DENY);
@@ -294,12 +278,14 @@ mod security {
             assert!(std::process::Command::new(std::env::current_exe().unwrap())
                 .args(["--exact", "cli::security::disable_crash_dumps"])
                 .env("JARVIS_DUMP_TEST", "1")
+                .env_remove("SUPABASE_URL")
                 .status()
                 .unwrap()
                 .success());
             return;
         }
-        protect_process().unwrap();
+
+        assert!(crate::backup::run(&["restore".into()]).is_err());
         let mut limit = libc::rlimit {
             rlim_cur: 1,
             rlim_max: 1,

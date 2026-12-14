@@ -253,6 +253,7 @@ impl Remote for Api {
     }
 }
 pub fn run(args: &[String]) -> Result<()> {
+    System::protect_process().map_err(|_| Error::Unavailable)?;
     if args == ["sync", "setup"] {
         return setup();
     }

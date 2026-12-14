@@ -1,10 +1,22 @@
+#[cfg(not(target_os = "android"))]
+mod laptop;
 use jarvis_core::{Fs, System};
 use jarvis_storage::retrieval::{locomo, FakeEmbedder};
 use jarvis_storage::{Error, Result, Store, MAX_ARCHIVE};
 use std::io::{self, Read, Write};
 
 fn main() -> Result<()> {
-    let args: Vec<_> = std::env::args().skip(1).take(4).collect();
+    System::protect_process().map_err(|_| Error::Unavailable)?;
+    let args: Vec<_> = std::env::args().skip(1).take(1026).collect();
+    if args.len() > 1025 {
+        return Err(Error::TooLarge);
+    }
+    #[cfg(not(target_os = "android"))]
+    match args.first().map(String::as_str) {
+        Some("ingest") => return laptop::ingest(&args[1..]),
+        Some("bundle-embed") => return laptop::batch(&args[1..]),
+        _ => {}
+    }
     let args = args.iter().map(String::as_str).collect::<Vec<_>>();
     let mut db = Store::open(if args.as_slice() == ["eval", "locomo"] {
         ":memory:"
@@ -12,6 +24,10 @@ fn main() -> Result<()> {
         "jarvis.db"
     })?;
     match args.as_slice() {
+        ["import", path] => {
+            println!("Imported {} chunks", db.import_bundle(path)?);
+            Ok(())
+        }
         ["eval", "locomo"] => {
             let mut input = vec![];
             std::io::stdin()

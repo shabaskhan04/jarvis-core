@@ -1,4 +1,4 @@
-"""Score a local server. Persist aggregates only."""
+"""Score a local server. Persist aggregates and optional row-level diagnostics without content."""
 import argparse
 import json
 from pathlib import Path
@@ -57,6 +57,11 @@ def score(rows, outputs, vault, c):
                 grounded += any(body.strip() and body in source and end == f"{i}]"
                                 for i,source in row["data"][blocks_key(c)])
         elif row["task"] == "extractor":
+            if gold == "NOT_FOUND":
+                fields += 1
+                predicted += 1
+                matches += output == gold
+                continue
             target = json.loads(gold)
             fields += len(target)
             if isinstance(obj, dict):
@@ -72,7 +77,68 @@ def score(rows, outputs, vault, c):
     return metrics
 
 
-def evaluate(data, run, split):
+def diagnostics(rows, outputs, c):
+    failures = []
+    for n, (row, result) in enumerate(zip(rows, outputs, strict=True), 1):
+        task, gold = row["task"], row["answer"]
+        if result == gold:
+            continue
+        group = task
+        if task == "router":
+            expected = json.loads(gold)
+            group += "/" + expected["tool"]
+            try:
+                obj = json.loads(result)
+            except ValueError:
+                obj = None
+            if not tool_ok(c, obj) or compact(obj) != result:
+                severity, issue = 0, "invalid constrained JSON"
+            elif obj["tool"] != expected["tool"]:
+                severity = 0 if expected["tool"].startswith("vault_") else 1
+                issue = "routed to " + obj["tool"]
+            else:
+                severity, issue = 3, "wrong arguments"
+        elif task == "reader":
+            if result == "NOT_FOUND":
+                severity, issue = 2, "missed answer"
+            elif not score([row], [result], 1, c)["groundedness"]:
+                severity, issue = 1, "unsupported span or citation"
+            else:
+                severity, issue = 2, "answered missing question" if gold == "NOT_FOUND" else "wrong cited answer"
+        else:
+            if gold != "NOT_FOUND":
+                try:
+                    if json.loads(result) == json.loads(gold):
+                        continue
+                except ValueError:
+                    pass
+            severity, issue = (1, "invented fact") if gold == "NOT_FOUND" else (2, "wrong extraction")
+        failures.append((severity, n, group, issue))
+    return sorted(failures)[:20]
+
+
+def report(path, metrics, failures):
+    lines = ["Jarvis Stage 14 / dev"]
+    for key, threshold in (("json_valid", 1), ("tool_accuracy", .90),
+                           ("groundedness", .98), ("vault_local", 1)):
+        value = metrics[key]
+        lines.append(f"{key} {value:.4%} >= {threshold:.0%}  {'PASS' if value >= threshold else 'FAIL'}")
+    for k, v in metrics.items():
+        if k not in ("files", "split"):
+            lines.append(f"{k} = {v}")
+    lines.append("Worst failures (up to 20, scored dev rows excluding butler)")
+    last = None
+    for _, n, group, issue in sorted(failures, key=lambda x: x[2]):
+        if group != last:
+            lines.append(group)
+            last = group
+        lines.append(f"  row {n}  {issue}")
+    if not failures:
+        lines.append("None")
+    path.write_text("\n".join(lines) + "\n")
+
+
+def evaluate(data, run, split, report_path=None):
     c = contract()
     meta = json.loads((run/"run.json").read_text())
     if c != json.loads((data/"schema.json").read_text()) or any(
@@ -85,15 +151,20 @@ def evaluate(data, run, split):
     result = subprocess.run(["cargo","test","--offline","-q","-p","jarvis-brain",
         "--lib","stage14_vault_holdout"],cwd=ROOT, capture_output=True,timeout=180)
     if result.returncode or b"1 passed" not in result.stdout:
+        if report_path:
+            report_path.write_text("vault_local 0% required 100% FAIL or probe unavailable. Other metrics not measured.\n")
         raise ValueError("vault gate failed")
     rows = [json.loads(line) for line in (data/(split+".jsonl")).read_text().splitlines()]
     rows = [r for r in rows if r["task"] != "butler"]
     for row in rows:
         validate(c,row)
-    metrics = score(rows, map(lambda row: predict(row,c), rows), 1, c)
+    outputs = [predict(row, c) for row in rows]
+    metrics = score(rows, outputs, 1, c)
     metrics["files"] = {name:digest(run/name) for name in ["adapter.gguf","base-q4.gguf","merged-q4.gguf"]}
     metrics["split"] = split
     (run/(split+".json")).write_text(compact(metrics))
+    if report_path:
+        report(report_path, metrics, diagnostics(rows, outputs, c))
     print(json.dumps(metrics,indent=2))
 
 
@@ -102,4 +173,5 @@ if __name__ == "__main__":
     p.add_argument("data", type=Path)
     p.add_argument("run", type=Path)
     p.add_argument("--split", choices=["dev","test"], default="test")
+    p.add_argument("--report-path", type=Path)
     evaluate(**vars(p.parse_args()))

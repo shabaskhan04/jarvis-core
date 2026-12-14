@@ -32,6 +32,7 @@ use rusqlite::{
 use sha2::{Digest, Sha256};
 
 mod archive;
+mod bundle;
 pub use archive::MAX_ARCHIVE;
 #[cfg(test)]
 mod tests;
