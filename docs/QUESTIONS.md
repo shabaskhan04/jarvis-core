@@ -76,3 +76,8 @@ How should richer dashboard commands and views work with the status/snapshot-onl
 
 ### Stage 15
 - No wire format, confidence policy or window thresholds specified. Use versioned SQLite with ordered SHA-256, explicit owner decisions in a separate private laptop database, no automatic fact or vault writes. Use 30 minutes or eight turns, next weekday strictly later, no guessed date without an anchor. Hash integrity assumes trusted owner transfer.
+
+## Stage 16
+- Section 5 specifies idle RSS only. Until a separate binary ceiling is agreed, gate both at 25,000,000 bytes.
+- No approved model hashes or A10 timings are supplied. Require an operator-pinned SHA-256, stay offline by default and retain Q4_K_M pending paired measurements.
+- No soak slope threshold is given. Allow at most 1 MiB fitted growth after warmup and enforce the absolute idle limit separately.

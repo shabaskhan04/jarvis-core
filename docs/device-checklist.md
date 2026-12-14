@@ -92,3 +92,10 @@
 ### Stage 15
 - On the A10, measure elapsed time, peak RSS and disk/WAL growth for a 10k bundle with the production model. Re-import and check unchanged counts, search indexes and sync. Verify interruption recovery and free-space failure.
 - After private review, run the owner's 200-question own-data set with matching laptop/phone embedding settings. Check date filters, people/place matches, recall and secret exclusion. Record aggregate metrics only.
+
+## Stage 16 release sign-off
+
+- [ ] Work through spec §20 items 1–20 with the matching archive. Record private probe output, A1–A14 fixes, service.d startup after reboot, fallback path, upgrade, rollback, retained data and purge on a disposable install. Check Magisk, SELinux, optional Termux battery exemption and timed wake lock release on success, error and interruption.
+- [ ] Measure idle RSS and MemAvailable, then cold/warm startup, throughput, peak memory and thermal throttling with identical prompts and context at 2/4/6 threads and each affinity setting. Compare Q4_K_M, Q4_0 and Q5_K_M for the same base model. Require headroom and quality gates before selecting a winner.
+- [ ] Verify voice capture/playback, embeddings, import and retrieval scales, exact synthetic vault recall, router accuracy and grounding, Telegram, provider consent, local tools and every Android capability. Confirm cluster fallback and encrypted backup/restore with the dashboard.
+- [ ] Run 24 hours through sleep, reboot, charger changes and network loss. Check RSS trend, bounded logs, durable jobs and exactly one delivery per reminder.

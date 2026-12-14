@@ -1,4 +1,5 @@
 # PROGRESS
+Stage 16 packaging and host checks implemented. Release sign-off pending the long soak and Android verification below.
 
 ## Current state
 Stage 13 dashboard implemented. See the Stage 13 handoff and docs/stage-13.md.
@@ -134,3 +135,13 @@ Recheck — The concurrent Rust build issue cleared. All 21 tests and the full b
 ### Stage 15 — ingestion
 Implemented laptop adapters, normalization, threading, temporal resolution, deduplication, entity rules, private candidate review, resumable embedding and v1 bundle publication. Storage CLI verifies and merges chunks transactionally with existing FTS and oplog triggers. See docs/ingestion.md for commands. The acceptance fixtures, 50k local run, 10k constrained import and scripts/check.sh including canary passed. See docs/metrics.md for measurements.
 Keep private candidate data on the laptop. Approvals record owner decisions only. Use trusted transfer and matching local embedding profiles. No owner corpus was processed. Real embedding performance, Android import and own-data evaluation are pending in docs/device-checklist.md. Stage 16 untouched.
+
+## Stage 16 — packaging and host verification, 2026-12-14
+
+Built API 28 aarch64 and armv7 archives with pinned native sources, release profiles and diagnostics, manifest, SBOM, model fetch/resume, service.d install and uninstall. See OPERATIONS.md and SECURITY.md. No new Rust dependencies. ARMv7 uses NEON with llamafile disabled because upstream FP16 intrinsics failed to compile. S1 is opt-in, no automatic model downloads. Use 25 MB for size and idle RSS and 1 MiB fitted soak growth provisionally, as recorded in QUESTIONS.md.
+
+Repository gate including canary and model downloader passed. Release workspace tests passed (90 plus the three ignored tests run separately with existing local fixtures). RustSec returned the same nine heapless warnings tracked in security-review-current.md. Both QEMU BusyBox installer tests passed with host binaries and Android command substitutes. Accelerated 10k persistence test passed. No real phone or full Android emulator result.
+
+Pending for Stage 16 sign-off: run the full 24-hour soak and verify delivery separately, test both packages on Android with Magisk and the §20 checklist, measure Q4_K_M/Q4_0/Q5_K_M before choosing, and verify clean-machine reproducibility. The CLI wake lock covers foreground commands only. External capability checks remain manual where probes would require contact or credentials. Use service.d directly, no optional module zip. No Stage 17 work.
+
+The full soak started as user unit jarvis-stage16-soak.service and was confirmed active. Inspect target/stage16-soak.log and the unit journal for completion before rerunning. Two builds with the same cache produced identical archive checksums.

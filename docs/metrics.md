@@ -78,3 +78,9 @@ Local Next production build with Chromium and local Supabase, 2026-12-14. Lighth
 
 ### Stage 15 — synthetic release CLI, 2026-12-14
 `bash ingestion/scale.sh` with fake384-v1 and short distinct paragraphs took 14.673 s to prepare 50,000 chunks and 5.412 s to import them locally. A separate 10,000-chunk import under ci/limits.sh (900 MiB, two CPUs, 64 MiB tmpfs) took 2.698 s including harness startup and peaked at 11,896 KiB process RSS. These are host measurements. Production embedding throughput, phone resources and owner-data quality remain unmeasured.
+
+### Stage 16 — 2026-12-14
+
+- Stripped Android jarvisd, API 28, NDK r26d measured 2,497,448 bytes on aarch64 and 1,554,540 bytes on armv7.
+- Linux host, accelerated 10,000 requests under a 400,000,000-byte per-process address-space limit. Sampled supervisor peak RSS 3,301,376 bytes, gateway 10,002,432 bytes. Fitted growth after 20% warmup was −31,698 and +40,656 bytes respectively. SQLite integrity passed, all 5,000 synthetic memory rows and 1,000 reminder rows matched in order. No end-to-end delivery or 24-hour conclusion follows from this test.
+- No Galaxy A10 measurements or quantisation winner yet.
