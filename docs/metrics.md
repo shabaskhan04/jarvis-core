@@ -63,3 +63,6 @@ Host debug focused run with loopback fake providers and in-memory SQLite, exclud
 
 ## Stage 10 host
 Five fake-shell tests passed in 0.00 s as rounded by the Rust test harness. This excludes compilation and Android process costs. No phone latency, memory or command support measured.
+
+## Stage 09 host
+The Python MCP 2.3.0 reference run took 4.71 seconds wall time including startup and fixtures. Both transports returned 12 tools over two pages of six. The test exercised all 12, including denied reveal and missing emergency data, and read recent memory. No device RSS measurement yet.

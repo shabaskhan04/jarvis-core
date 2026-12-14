@@ -52,3 +52,6 @@
 ## Stage 10
 Which actions, privileges and notification contents are safe across ROMs? Use fixed settings intents and generic reminders. Only the Unix owner can execute. Require a fresh matching confirmation for Wi-Fi, torch and key events. Use direct Android binaries under existing permissions, never request su. Doctor reports help/read probes separately from actual device verification. Limit undo to readable settings.
 Treat settings writes, media, screen, radios, clock intents and screenshots as confirmation-required. Use a fixed create-only private PNG in the daemon directory. No firmware transcripts were supplied, so host fixtures are illustrative and actual Android 11 recordings remain deferred.
+
+## Stage 09
+Section 14 does not specify MCP versions, transport options or confirmation UI. Use stateless Streamable HTTP JSON responses (no SSE subscription), synchronous atomic calls with best-effort cancellation, and bearer authentication even over stdio. Use the offline pack only for emergency_lookup. Require an explicit local owner confirmation for each non-read external call unless pre-approved. Cloud agents cannot supply confirmation. Default to disabled and offline. Never hand vault_get to the model bridge.

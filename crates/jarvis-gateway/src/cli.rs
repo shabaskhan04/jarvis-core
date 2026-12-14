@@ -12,6 +12,18 @@ pub fn cli(args: &[&str]) -> Result<Command> {
             "/v1/chat",
             json!({"text":format!("device {}",rest.join(" "))}),
         ),
+        ["mcp", "list", server] => post(
+            "/local/mcp",
+            json!({"server":server,"tool":"@list","arguments":{}}),
+        ),
+        ["mcp", "call", server, tool, input]
+        | ["mcp", "call", server, tool, input, "--confirm"] => {
+            let arguments: Value = serde_json::from_str(input).map_err(|_| BAD)?;
+            post(
+                "/local/mcp",
+                json!({"server":server,"tool":tool,"arguments":arguments,"confirm":args.len()==6}),
+            )
+        }
         ["chat", s] => post("/v1/chat", json!({"text":s})),
         ["say", s] => post("/v1/voice/say", json!({"text":s})),
         ["token", "new", "--scope", s] => post("/local/token", json!({"scope":s})),
@@ -69,7 +81,12 @@ async fn send((method, path, body): Command) -> Result<Secret<Vec<u8>>> {
             .await
             .map_err(|_| DOWN)?;
     tokio::spawn(conn);
-    let req = axum::http::Request::builder()
+    let mut builder = axum::http::Request::builder();
+    if path == "/v1/mcp" {
+        let key = Secret::new(std::env::var("JARVIS_MCP_TOKEN").map_err(|_| AUTH)?);
+        builder = builder.header("authorization", format!("Bearer {}", key.expose()));
+    }
+    let req = builder
         .method(method.as_str())
         .uri(path)
         .header("host", "localhost")
@@ -120,6 +137,41 @@ pub async fn run(args: &[&str]) -> Result<()> {
     let meta = std::fs::metadata(".").map_err(|_| DOWN)?;
     if !private_directory(meta.uid(), unsafe { libc::geteuid() }, meta.mode()) {
         return Err(DENY);
+    }
+    if args == ["mcp", "stdio"] {
+        use std::io::BufRead;
+        let mut reader = std::io::stdin().lock();
+        loop {
+            let mut line = Vec::new();
+            if reader
+                .by_ref()
+                .take(16385)
+                .read_until(b'\n', &mut line)
+                .map_err(|_| DOWN)?
+                == 0
+            {
+                return Ok(());
+            }
+            if line.len() > 16384 {
+                return Err(LARGE);
+            }
+            let out = match serde_json::from_slice(&line) {
+                Ok(v) => tokio::time::timeout(
+                    Duration::from_secs(10),
+                    send(("POST".into(), "/v1/mcp".into(), v)),
+                )
+                .await
+                .map_err(|_| DOWN)??,
+                Err(_) => Secret::new(mcp::error(Value::Null, -32700).to_string().into_bytes()),
+            };
+            if !out.expose().is_empty() {
+                let mut w = std::io::stdout().lock();
+                w.write_all(out.expose())
+                    .and_then(|_| w.write_all(b"\n"))
+                    .and_then(|_| w.flush())
+                    .map_err(|_| DOWN)?;
+            }
+        }
     }
     if let ["cloud", rest @ ..] = args {
         return super::cloud::control(rest);

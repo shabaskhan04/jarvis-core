@@ -1,5 +1,6 @@
 mod cli;
 pub mod cloud;
+mod mcp;
 mod telegram;
 #[cfg(test)]
 mod tests;
@@ -292,6 +293,7 @@ async fn handle(State((g, local)): State<(Shared, bool)>, req: Request) -> Respo
             .await
             .map_err(|_| Code::REQUEST_TIMEOUT)?
             .map_err(|_| LARGE)?;
+        let mcp = parts.uri.path() == "/v1/mcp";
         let event = parts
             .headers
             .get("accept")
@@ -304,6 +306,9 @@ async fn handle(State((g, local)): State<(Shared, bool)>, req: Request) -> Respo
         })
         .await
         .map_err(|_| DOWN)??;
+        if mcp && value.is_null() {
+            return Ok(Code::ACCEPTED.into_response());
+        }
         if event {
             let event = Event::default()
                 .event("reply")
@@ -343,6 +348,21 @@ async fn handle(State((g, local)): State<(Shared, bool)>, req: Request) -> Respo
     response
 }
 impl Gateway {
+    fn allow_chat(s: &str, local: bool, scopes: &str) -> Result<()> {
+        if !local
+            && !matches!(s, "help" | "hello" | "hi" | "thanks" | "how are you?")
+            && !s.starts_with("calculate ")
+            && !["memory:read", "memory:write", "time", "status"]
+                .iter()
+                .all(|need| scopes.split(',').any(|s| s == *need))
+        {
+            return Err(DENY);
+        }
+        if s.trim().to_lowercase().starts_with("vault") {
+            return Err(DENY);
+        }
+        Ok(())
+    }
     fn dispatch(
         &mut self,
         parts: &axum::http::request::Parts,
@@ -368,7 +388,10 @@ impl Gateway {
         } else {
             path
         };
-        let scopes = if local {
+        if path == "/v1/mcp" && method != "POST" {
+            return Err(Code::METHOD_NOT_ALLOWED);
+        }
+        let scopes = if local && path != "/v1/mcp" {
             String::new()
         } else {
             let (_, _, scope) = ROUTES
@@ -383,6 +406,12 @@ impl Gateway {
                 .ok_or(AUTH)?;
             self.authorize(token, scope, ts)?
         };
+        if path == "/v1/mcp" {
+            if parts.headers.contains_key("origin") {
+                return Err(DENY);
+            }
+            return self.mcp(data, &scopes, local, ts);
+        }
         let v: Value = if data.is_empty() {
             json!({})
         } else {
@@ -409,6 +438,7 @@ impl Gateway {
         };
         let done = json!({"ok":true});
         match (method, path) {
+            ("POST", "/local/mcp") if local => self.external(&v, v["confirm"] == true),
             ("POST", "/local/token") if local => {
                 Ok(json!({"token":self.issue(field(&v,"scope")?)?.expose()}))
             }
@@ -419,7 +449,7 @@ impl Gateway {
                 serde_json::from_slice(&store(self.db.export())?).map_err(|_| DOWN)
             }
             ("POST", "/local/purge") if local && v["confirm"] == true => {
-                sql(self.state.execute_batch("begin;delete from tokens;delete from bot;delete from outbox;delete from audit;insert into bot(id) values(1);commit;"))?;
+                sql(self.state.execute_batch("begin;delete from tokens;delete from bot;delete from outbox;delete from audit;delete from mcp_audit;insert into bot(id) values(1);commit;"))?;
                 store(self.db.purge())?;
                 Ok(done)
             }
@@ -429,20 +459,13 @@ impl Gateway {
             }
             ("POST", "/v1/chat") => {
                 let s = text()?;
-                if !local
-                    && !matches!(s, "help" | "hello" | "hi" | "thanks" | "how are you?")
-                    && !s.starts_with("calculate ")
-                    && !["memory:read", "memory:write", "time", "status"]
-                        .iter()
-                        .all(|need| scopes.split(',').any(|s| s == *need))
-                {
-                    return Err(DENY);
-                }
-                if s.trim().to_lowercase().starts_with("vault") {
-                    return Err(DENY);
-                }
+                Self::allow_chat(s, local, &scopes)?;
                 if local {
                     safe(s)?;
+                    if let Some(request) = s.strip_prefix("mcp ") {
+                        return self
+                            .external(&serde_json::from_str(request).map_err(|_| BAD)?, false);
+                    }
                     if let Some(reply) =
                         self.device
                             .request(&self.platform, s, self.platform.elapsed_ms(), local)

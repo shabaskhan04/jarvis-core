@@ -81,3 +81,10 @@ Host scripts/check.sh passed with loopback access, including the secret canary a
 ## Repository security review · 2026-12-14
 
 [Evidence and residual risks](security-review-current.md) cover all seven audit areas. Fixed decoded cloud tool arguments entering follow-up prompts and Telegram polling with a token subsequently stored in the vault. Both host regressions failed before repair and passed afterward. scripts/check.sh passed including the canary and licenses. Separate cargo audit found no advisories affecting 136 locked dependencies. No dependency changes. Android crash and notification checks remain deferred. A vault overlap suspends Telegram polling including pending deletes.
+
+## Stage 09 MCP
+Implemented the authenticated stdio and Streamable HTTP server, 12 tools, recent memory resource, bounded audit, external registry, subprocess and HTTPS clients, local router and cloud agent bridge. See stage-09.md for scopes, transport limits and commands. No new Rust dependencies. Local owner confirmation or explicit per-tool preapproval gates external side effects. Cloud access is separately opt-in. Reveal requires scoped local stdio plus confirmation and PIN. Cancellation is best effort for synchronous calls. Emergency lookup uses the existing pack.
+
+Host MCP scope, malicious-output and offline tests passed. Python MCP SDK 2.3.0 exercised both transports and a laptop subprocess fixture. Live third-party HTTPS interoperability, native phone execution and two-client RSS remain unmeasured. Next session should read stage-09.md and device-checklist.md. Existing later-stage work was left in place. No Stage 10 work in this session.
+
+Final host scripts/check.sh passed with loopback access, including lint, tests, licenses and canary scan.

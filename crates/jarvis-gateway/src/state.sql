@@ -5,3 +5,5 @@ create trigger if not exists trim_audit after insert on audit begin delete from 
 create table if not exists bot(id integer primary key check(id=1), owner integer, code blob, expires integer,pin text,offset integer default 0, failures integer default 0, locked integer default 0, alert integer, grant blob, until integer);
 insert or ignore into bot(id) values(1);
 create table if not exists outbox(id integer primary key, body text, message integer,due integer, temporary integer,tries integer default 0);
+create table if not exists mcp_audit(id integer primary key,ts integer,tool text,code integer);
+create trigger if not exists trim_mcp after insert on mcp_audit begin delete from mcp_audit where id<=new.id-4096; end;
