@@ -325,3 +325,93 @@ fn stage14_router() {
     );
     assert!(matches!(brain.tape,jarvis_brain::Tape::Record(ref calls) if calls.len()==1));
 }
+
+#[tokio::test]
+async fn mcp_protocol() {
+    let g = setup();
+    let token = g.lock().unwrap().issue("mcp,status,memory:read").unwrap();
+    async fn rpc(g: &Shared, t: &str, v: Value) -> Value {
+        let (c, s) = request(g, "POST", "/v1/mcp", t, &v.to_string()).await;
+        assert_eq!(c, 200);
+        serde_json::from_str(&s).unwrap()
+    }
+    let call = |method: &str, p: Value| {
+        rpc(
+            &g,
+            token.expose(),
+            json!({"jsonrpc":"2.0","id":7,"method":method,"params":p}),
+        )
+    };
+    assert!(
+        call("initialize", json!({"protocolVersion":"2025-03-26"})).await["result"]["capabilities"]
+            ["tools"]
+            .is_object()
+    );
+    let first = call("tools/list", json!({})).await;
+    assert!(first["result"]["nextCursor"].is_string());
+    assert!(call(
+        "tools/list",
+        json!({"cursor":first["result"]["nextCursor"]})
+    )
+    .await["result"]["tools"]
+        .is_array());
+    assert_eq!(call("bad", json!({})).await["error"]["code"], -32601);
+    assert_eq!(
+        call("tools/call", json!({"name":"status"})).await["result"]["isError"],
+        false
+    );
+    assert_eq!(
+        call(
+            "tools/call",
+            json!({"name":"vault_get","arguments":{"label":"door","pin":"0000","confirm":true}})
+        )
+        .await["result"]["isError"],
+        true
+    );
+    assert_eq!(
+        request(
+            &g,
+            "POST",
+            "/v1/mcp",
+            token.expose(),
+            r#"{"jsonrpc":"2.0","method":"notifications/cancelled","params":{"requestId":7}}"#
+        )
+        .await
+        .0,
+        202
+    );
+}
+
+#[test]
+fn mcp_local_scope_and_audit() {
+    let g = setup();
+    let mut g = g.lock().unwrap();
+    let ts = system().unix_seconds().unwrap();
+    g.pair("463721", ts).unwrap();
+    let value = Secret::new(b"fake-private-test-fixture".to_vec());
+    g.db.put_item("door", &value, ts).unwrap();
+    for (scope, failed) in [("mcp", true), ("mcp,vault:read", false)] {
+        let key = g.issue(scope).unwrap();
+        let (parts, _) = axum::http::Request::builder()
+            .method("POST")
+            .uri("/v1/mcp")
+            .header("authorization", format!("Bearer {}", key.expose()))
+            .body(())
+            .unwrap()
+            .into_parts();
+        let body=br#"{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"vault_get","arguments":{"label":"door","confirm":true,"pin":"463721"}}}"#;
+        let reply = Secret::new(g.dispatch(&parts, body, true).unwrap());
+        assert!(reply.expose()["result"]["isError"] == failed);
+        assert!(g.db.contains_secret(&reply.expose().to_string()).unwrap() != failed);
+        assert!(g.dispatch(&parts, body, false).unwrap()["result"]["isError"] == true);
+    }
+    let count: i64 = g
+        .state
+        .query_row(
+            "select count(*) from mcp_audit where tool='vault_get' and code=200",
+            [],
+            |r| r.get(0),
+        )
+        .unwrap();
+    assert_eq!(count, 1);
+}

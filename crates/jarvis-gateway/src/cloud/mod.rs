@@ -7,6 +7,7 @@ mod tests;
 pub use agent::AgentRunner;
 #[cfg(test)]
 use agent::Directory;
+pub(crate) use http::agent;
 pub use http::*;
 use jarvis_core::{Clock, Secret};
 use jarvis_storage::Store;
@@ -314,6 +315,21 @@ impl<P: Provider> Worker<P> {
         };
         if job.agent {
             let mut runner = AgentRunner::default();
+            // tick admits cloud work only with an online monitor.
+            let external = |args: &Value| {
+                let mut request = args.clone();
+                request["arguments"] =
+                    serde_json::from_str(args["arguments"].as_str().ok_or(Failure::Invalid)?)
+                        .map_err(|_| Failure::Invalid)?;
+                let state = rusqlite::Connection::open_with_flags(
+                    "gateway.db",
+                    rusqlite::OpenFlags::SQLITE_OPEN_READ_WRITE,
+                )
+                .map_err(|_| Failure::Invalid)?;
+                crate::mcp::client::invoke(db, &state, &request, false, true)
+                    .map(|v| v.to_string())
+                    .map_err(|_| Failure::Invalid)
+            };
             if job.payload.starts_with('{') {
                 let spec: Value =
                     serde_json::from_str(&job.payload).map_err(|_| Failure::Invalid)?;
@@ -324,9 +340,13 @@ impl<P: Provider> Worker<P> {
                     }
                     runner.mount(text)?;
                 }
-                runner.run(spec["task"].as_str().ok_or(Failure::Invalid)?, call)
+                runner.run_with(
+                    spec["task"].as_str().ok_or(Failure::Invalid)?,
+                    call,
+                    external,
+                )
             } else {
-                runner.run(&job.payload, call)
+                runner.run_with(&job.payload, call, external)
             }
         } else if let Reply::Answer(s) = call(&job.payload)? {
             Ok(s)

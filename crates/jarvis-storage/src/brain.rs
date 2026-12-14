@@ -53,3 +53,15 @@ impl Store {
         )
     }
 }
+
+impl Store {
+    pub fn recent_memory(&self) -> Result<Vec<String>> {
+        let mut stmt = self.0.prepare(
+            "SELECT substr(text,1,512) FROM chunks WHERE deleted=0 ORDER BY id DESC LIMIT 10",
+        )?;
+        let rows = stmt
+            .query_map([], |r| r.get(0))?
+            .collect::<rusqlite::Result<_>>()?;
+        Ok(rows)
+    }
+}

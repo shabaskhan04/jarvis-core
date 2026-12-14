@@ -10,7 +10,7 @@ pub struct Http {
     pub model: String,
 }
 
-fn agent(timeout: Duration) -> ureq::Agent {
+pub(crate) fn agent(timeout: Duration) -> ureq::Agent {
     #[allow(deprecated)]
     let _ = rustls::crypto::ring::default_provider().install_default();
     ureq::Agent::config_builder()
@@ -35,10 +35,11 @@ impl Http {
     fn body(&self, text: &str, tools: bool) -> Value {
         let mut v = json!({"model":self.model,"messages":[{"role":"user","content":text}],"max_tokens":512});
         if tools {
-            v["tools"]=Value::Array(["read_file","write_file","list_dir","run"].into_iter().map(|name|{
+            v["tools"]=Value::Array(["read_file","write_file","list_dir","run","mcp_call"].into_iter().map(|name|{
  let props=match name{
  "run"=>json!({"command":{"type":"string","enum":["ls","wc"]}}),
  "list_dir"=>json!({}),
+ "mcp_call"=>json!({"server":{"type":"string"},"tool":{"type":"string"},"arguments":{"type":"string","description":"JSON object, use {} for @list"}}),
  "write_file"=>json!({"path":{"type":"string"},"text":{"type":"string"}}),
  _=>json!({"path":{"type":"string"}})
  };

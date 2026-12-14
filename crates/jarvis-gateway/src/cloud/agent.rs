@@ -79,10 +79,19 @@ impl AgentRunner {
             .insert(format!("chunk{}", self.dir.snapshot.len()), text.into());
         Ok(())
     }
+    #[cfg(test)]
     pub(super) fn run(
         &mut self,
         task: &str,
+        call: impl FnMut(&str) -> Result<Reply, Failure>,
+    ) -> Result<String, Failure> {
+        self.run_with(task, call, |_| Err(Failure::Invalid))
+    }
+    pub(super) fn run_with(
+        &mut self,
+        task: &str,
         mut call: impl FnMut(&str) -> Result<Reply, Failure>,
+        external: impl Fn(&Value) -> Result<String, Failure>,
     ) -> Result<String, Failure> {
         for _ in 0..6 {
             let prompt = format!(
@@ -105,7 +114,11 @@ impl AgentRunner {
                     return Ok(out);
                 }
                 Reply::Tool(name, args) => {
-                    let result = self.dir.tool(&name, &args)?;
+                    let result = if name == "mcp_call" {
+                        external(&args)?
+                    } else {
+                        self.dir.tool(&name, &args)?
+                    };
                     self.transcript.push_str(&format!(
                         "{}\n",
                         json!({"tool":name,"arguments":args,"output":result})
