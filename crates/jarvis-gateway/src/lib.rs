@@ -1,4 +1,5 @@
 mod cli;
+pub mod cloud;
 mod telegram;
 #[cfg(test)]
 mod tests;

@@ -43,3 +43,8 @@
 - What may leave the laptop? Only generated synthetic examples. Optional API variation receives fixed English template stems only. Exclude vault writes and use label-only probes for cloud safety.
 - What qualifies a CPU smoke run? Verify conversion and real routing separately from quality. Keep smoke metrics ineligible for release. Use the existing system prompts as task tags for multi, preserving Stage 5 inputs.
 - How strict is reader support? Require an exact span from the cited block for the offline metric, stricter than the Stage 5 lexical guard. Score an empty answer denominator as zero.
+
+## Stage 08
+- Section 8.4 describes vault lookup. Keep that local. Use the Stage 8 brief and §14 for escalation. Cloud defaults off, ask requires per-job owner approval, and only public tasks qualify.
+- Exactly-once remote push cannot be inferred after lost acknowledgements. Commit one keyed local notification with the result and require the notification sink to replace by key. Surface ambiguous sends as unknown.
+- No shell or filesystem layout specified. Use isolated virtual directories with immutable optional public snapshot files and built-in commands only. Reserve conservative token and configured maximum cost per attempt in UTC.

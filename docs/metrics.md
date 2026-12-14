@@ -57,3 +57,6 @@ Synthetic multi, 320 train / 40 dev / 40 test. Python 3.14, torch 2.15.0+cpu, tr
 | Separate Stage 5 vault probes kept local | 100/100 | 100% |
 
 No abstentions, precision scored zero. Three unanswerable questions. Ten butler items excluded from automated scoring. **Quality failed.** The live clarification regression passed on the Q4_0 base with GGUF LoRA. Five median-timed 128-token generations per scale after warmup, two server threads, yielded 8869.33 tokens/s disabled and 5362.72 enabled (39.54% penalty). These tiny fixture rates do not predict production or phone performance. Merged Q4_0 exported and hash checked only.
+
+## Stage 08
+Host debug focused run with loopback fake providers and in-memory SQLite, excluding compilation, reported 8 gateway tests in 0.23 s and 2 storage tests in 0.06 s. Backoff tests use simulated time. No mobile latency, device resource, TLS or live billing measurements.

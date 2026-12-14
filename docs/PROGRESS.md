@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Current state
-Stage 07 host checks passed. Parallel Stage 14 host smoke passed with failed model quality gates. See both handoffs below. Phone checks remain open.
+Stage 08 implemented on host. See the Stage 08 handoff below. Parallel Stage 14 host smoke passed with failed model quality gates. See both handoffs below. Phone checks remain open.
 
 ## Done
 - Rust workspace, CI, license gate, Secret redaction and platform adapters with fakes.
@@ -63,3 +63,10 @@ The tiny model failed quality gates. Do not deploy it. Use exported system messa
 ## Repository security review · 2026-12-14
 
 Reviewed baseline 90c9794. [Findings and source evidence](security-review-2026-12-14.md) cover the seven requested boundaries. Fixed four high findings with regressions covering gateway process dumps, runtime directory ownership, voice confidence evidence and cross-origin forwarding of a training API key. No feature work. The CLI and daemon now require effective ownership and kernel dump controls. Host scripts/check.sh passed including the canary, all four training unit tests passed and cargo audit found no RustSec vulnerabilities. The loopback tests required an unrestricted host run. Android crash collection and real voice checks remain on the device checklist. Keep optional LAN disabled without transport encryption. No coding-agent runner exists to verify.
+
+## Stage 08
+Implemented the gateway cloud worker, two HTTPS provider formats, multi-target hysteresis, local masking and vault rejection, bounded agent tools and Android notification delivery. SQLite migration 002 adds persistent controls and budget reservations. The existing offline brain queue and Stage 07 speech traits are reused. No dependency changes.
+
+Cloud starts disabled. Configure one provider and two HTTPS 204 targets as described in stage-08.md. Use one dispatcher per database. Ask mode requires an explicit job approval. Only rate-limit rejections retry automatically. Interrupted or ambiguous requests are surfaced as unknown. Completion and one notification are atomic in SQLite. A stable Android tag handles replay after a lost acknowledgement. Workspaces are ephemeral with optional read-only snapshots. See QUESTIONS.md for decisions.
+
+Ten focused host tests and scripts/check.sh passed, including the canary scan. Live provider billing, device TLS, captive portals, mobile latency and Android tag replacement are unverified. See device-checklist.md and metrics.md. Keep the vault boundary and default-off controls intact. Stage 09 untouched.

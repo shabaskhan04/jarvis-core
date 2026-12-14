@@ -117,6 +117,9 @@ pub async fn run(args: &[&str]) -> Result<()> {
     if !private_directory(meta.uid(), unsafe { libc::geteuid() }, meta.mode()) {
         return Err(DENY);
     }
+    if let ["cloud", rest @ ..] = args {
+        return super::cloud::control(rest);
+    }
     if args == ["serve"] {
         return serve().await;
     }
@@ -173,6 +176,7 @@ async fn serve() -> Result<()> {
         .parse()
         .map_err(|_| BAD)?;
     let gate = Gateway::open("jarvis.db", "gateway.db", delay)?;
+    super::cloud::start()?;
     super::voice::start(gate.clone());
     if let Ok(token) = std::env::var("JARVIS_BOT_TOKEN") {
         let g = gate.clone();
